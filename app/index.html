@@ -892,7 +892,7 @@ const STATIC=[
 function applyStatic(){document.documentElement.lang=EN?"en":"pt-BR";
   STATIC.forEach(([q,p,pt,en])=>{const el=document.querySelector(q);if(!el)return;const v=EN?en:pt;if(p==="textContent")el.textContent=v;else el.setAttribute(p,v)});
   const sl=document.querySelector(".so-app .lbl");if(sl)sl.textContent="Chief";
-  $(".setup .lead").textContent=CEL?tr("Todo dia, nesse horário, o Chief te chama com um termo novo. É só tocar no aviso.","Every day at this time, Chief calls you with a new term. Just tap the alert.")
+  $(".setup .lead").textContent=document.documentElement.classList.contains("web")?tr("Escolha a hora do seu termo. Todo dia, a partir dela, um termo novo espera por você aqui.","Pick the time for your term. Every day from then on, a new term is waiting for you here."):CEL?tr("Todo dia, nesse horário, o Chief te chama com um termo novo. É só tocar no aviso.","Every day at this time, Chief calls you with a new term. Just tap the alert.")
     :tr("Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.","Every day at this time, Chief shows up in the corner of the screen with a new term. Just click him.")}
 function setLang(l){EN=l==="en";LOC=EN?"en-US":"pt-BR";Object.keys(CAT).forEach(k=>CAT[k]=(EN?CAT_EN:CAT_PT0)[k]);applyStatic()}
 const CAT_PT0={...CAT};
