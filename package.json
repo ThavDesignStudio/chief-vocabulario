@@ -1,0 +1,63 @@
+{
+  "name": "chief-vocabulario",
+  "productName": "Chief Vocabulário",
+  "version": "1.1.0",
+  "description": "Chief, seu vocabulário de negócios: um termo por dia.",
+  "main": "main.js",
+  "author": "THAV",
+  "scripts": {
+    "start": "electron .",
+    "gerar": "node fonte/gerar.js",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "mascote": "esbuild fonte/mascote/mascote.js --bundle --format=iife --minify --outfile=app/mascote/mascote.js"
+  },
+  "build": {
+    "appId": "com.thav.chief",
+    "productName": "Chief Vocabulário",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Chief",
+      "deleteAppDataOnUninstall": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

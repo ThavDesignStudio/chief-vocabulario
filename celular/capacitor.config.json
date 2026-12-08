@@ -1,0 +1,14 @@
+{
+  "appId": "com.thav.chief",
+  "appName": "Chief",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#eeeeef"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_chief",
+      "iconColor": "#00131F"
+    }
+  }
+}

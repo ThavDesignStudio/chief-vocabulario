@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chief · Jornada do usuário</title>
+<style>
+@font-face{font-family:Inter;src:url(../../app/fonts/inter-latin.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Inter;src:url(../../app/fonts/inter-latin-ext.woff2) format("woff2");font-weight:100 900;unicode-range:U+0100-024F}
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Inter,system-ui,sans-serif;color:#111;background:#fff;letter-spacing:-.015em}
+.pg{width:297mm;height:210mm;padding:15mm 17mm 13mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.pg:last-child{page-break-after:auto}
+.rod{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#8a8a90}
+.kick{font-size:9pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a8a90;margin-bottom:3mm}
+h1{font-size:34pt;font-weight:700;letter-spacing:-.04em;line-height:1.02}
+h2{font-size:22pt;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-bottom:2mm}
+.lead{font-size:11pt;color:#444;line-height:1.45;max-width:180mm}
+p,li{font-size:9.6pt;line-height:1.45;color:#333}
+b{color:#111}
+.tela{background:radial-gradient(120% 90% at 50% 40%,#2a3036,#14181c);border-radius:5mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tela img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.ouro{background:linear-gradient(135deg,#fff4c9,#f2c94c 40%,#d4a017 66%,#f6da78);color:#5b3d00}
+.selo{display:inline-flex;align-items:center;gap:1.2mm;padding:.8mm 3mm;border-radius:99px;font-size:8.5pt;font-weight:600}
+
+/* capa */
+.capa{flex-direction:row;gap:12mm;align-items:stretch}
+.capa .txt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6mm}
+.capa .tela{width:120mm}
+.capa .tela img{height:100%}
+.chips{display:flex;gap:2mm;flex-wrap:wrap}
+.chip{font-size:8.5pt;padding:1.2mm 3mm;border-radius:99px;background:#f2f2f3;color:#333}
+
+/* fluxo */
+.fluxo{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;margin-top:5mm}
+.passo{display:flex;flex-direction:column;gap:2mm}
+.passo .tela{height:42mm}
+.passo .n{font-size:8pt;font-weight:700;color:#8a8a90}
+.passo h3{font-size:10.5pt;font-weight:650;letter-spacing:-.02em}
+.passo p{font-size:8.6pt}
+.ramos{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:6mm}
+.ramo{border-radius:4mm;padding:4mm 5mm;background:#f6f6f7;display:flex;gap:4mm;align-items:center}
+.ramo .tela{width:30mm;height:30mm;flex:none}
+.ramo h3{font-size:11pt;margin-bottom:1mm}
+.seta{font-weight:700;color:#8a8a90}
+
+/* humores */
+.escala{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;margin-top:5mm;flex:1;align-content:start}
+.hum{display:flex;flex-direction:column;gap:2mm}
+.hum .tela{height:46mm}
+.hum h3{font-size:12pt;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:2mm}
+.hum .regra{font-size:8.4pt;font-weight:600;color:#111;background:#f2f2f3;border-radius:2mm;padding:1.4mm 2.2mm}
+.hum ul{padding-left:3.6mm}
+.hum li{font-size:8.3pt;line-height:1.38;margin-bottom:.6mm}
+.barra{height:2.4mm;border-radius:99px;margin-top:4mm;background:linear-gradient(90deg,#d4a017,#f2c94c 18%,#e6e6e8 45%,#e6e6e8 55%,#9aa3ad 80%,#4a525b)}
+.barra-leg{margin-bottom:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#8a8a90;margin-top:1.5mm}
+
+/* recompensa */
+.duas{display:grid;grid-template-columns:1.05fr 1fr;gap:10mm;flex:1;margin-top:4mm}
+.cards{display:flex;gap:4mm;align-items:flex-start}
+.cards figure{flex:1}
+.cards img{width:100%;border-radius:4mm;border:1px solid #e6e6e8;display:block}
+figcaption{font-size:8.4pt;color:#666;margin-top:1.6mm;line-height:1.35}
+.niveis{display:flex;flex-direction:column;gap:3.5mm}
+.nivel{display:flex;gap:4mm;align-items:center;border-radius:4mm;padding:3mm 4mm;background:#f6f6f7}
+.nivel .tela{width:34mm;height:34mm;flex:none}
+.nivel h3{font-size:11pt;margin-bottom:1mm}
+.dias{font-size:20pt;font-weight:700;letter-spacing:-.04em;min-width:17mm}
+
+/* regras */
+.tab{width:100%;border-collapse:collapse;margin-top:4mm}
+.tab th{text-align:left;font-size:8.4pt;color:#8a8a90;font-weight:600;padding:1.6mm 2mm;border-bottom:1px solid #e6e6e8}
+.tab td{font-size:9pt;padding:2.2mm 2mm;border-bottom:1px solid #f0f0f1;vertical-align:top;line-height:1.4}
+.tab td:first-child{font-weight:650;white-space:nowrap}
+.notas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;margin-top:6mm}
+.nota{background:#f6f6f7;border-radius:4mm;padding:4mm 4.5mm}
+.nota h3{font-size:10.5pt;margin-bottom:1.5mm}
+</style>
+</head>
+<body>
+
+<!-- 1 · capa -->
+<section class="pg capa">
+  <div class="txt">
+    <div class="kick">Chief · Vocabulário de negócios · user flow</div>
+    <h1>A jornada do usuário com o Chief</h1>
+    <p class="lead">Todo dia, no horário escolhido, o Chief, mascote do app, aparece no canto da tela com um termo novo. O humor dele acompanha o hábito da pessoa: quem volta todo dia o deixa radiante, com capacete dourado e óculos escuros; quem some por dias o deixa cada vez mais triste.</p>
+    <div class="chips"><span class="chip">Tema único: Claro</span><span class="chip">6 estados de espírito</span><span class="chip">Sequência dourada a partir de 3 dias</span><span class="chip">Capacete dourado com 7 dias</span></div>
+  </div>
+  <div class="tela"><img src="../render/vista-radiante.png" alt=""></div>
+  <div class="rod"><span>Chief · Vocabulário de negócios</span><span>Dezembro de 2026</span></div>
+</section>
+
+<!-- 2 · fluxo de um dia -->
+<section class="pg">
+  <div class="kick">1 · Um dia com o termo</div>
+  <h2>Do horário ao Entendi</h2>
+  <p class="lead">Na primeira vez, a pessoa escolhe o horário. A partir daí, o fluxo de cada dia é este:</p>
+  <div class="fluxo">
+    <div class="passo"><div class="tela"><img src="img/aceno.png" alt=""></div><span class="n">01</span><h3>Chega o horário</h3><p>Ele surge no canto superior direito e acena. Como ele entra depende do humor (página 3).</p></div>
+    <div class="passo"><div class="tela"><img src="img/normal.png" alt=""></div><span class="n">02</span><h3>Fica chamando</h3><p>Flutua e respira. A cada 8 s faz um gesto para chamar atenção: pulinho, olhar curioso ou, se estiver triste, um aceno desanimado.</p></div>
+    <div class="passo"><div class="tela"><img src="img/f-oculos.png" alt=""></div><span class="n">03</span><h3>Clique</h3><p>Ele tira os óculos de leitura da mão, joga para cima e eles caem no rosto. Se estava triste, antes dá um pulo de alegria pelo reencontro.</p></div>
+    <div class="passo"><div class="tela"><img src="img/f-oculos-rosto.png" alt=""></div><span class="n">04</span><h3>Some e abre o termo</h3><p>Ele some num brilho e o card do dia abre: nome, “O que é” e “Na prática”.</p></div>
+    <div class="passo"><div class="tela" style="background:#eceef1"><img src="img/card-antes.png" alt="" style="height:100%"></div><span class="n">05</span><h3>Lê o termo</h3><p>Pode copiar, salvar e voltar aos dias anteriores, jogando o card para baixo.</p></div>
+    <div class="passo"><div class="tela"><img src="img/f-joinha.png" alt=""></div><span class="n">06</span><h3>Entendi</h3><p>O card fecha, ele volta de óculos e faz joinha. Se o humor subiu, comemora com um giro dourado. Depois se despede.</p></div>
+  </div>
+  <div class="ramos">
+    <div class="ramo"><div class="tela"><img src="img/comemora.png" alt=""></div><div><h3>Entendi que fecha uma sequência <span class="seta">→</span> comemora</h3><p>Ao chegar a 3 e a 7 dias seguidos o humor sobe: ele pula girando numa chuva de brilhos dourados, e o contador de dias fica dourado.</p></div></div>
+    <div class="ramo"><div class="tela"><img src="img/acenotriste.png" alt=""></div><div><h3>Fechou sem Entendi <span class="seta">→</span> fica triste</h3><p>Com o termo de hoje pendente, ele volta, murcha (olhos tristes), suspira, nega com a cabeça e afunda se apagando.</p></div></div>
+  </div>
+  <div class="rod"><span>Chief · jornada do usuário</span><span>2</span></div>
+</section>
+
+<!-- 3 · estados de espírito -->
+<section class="pg">
+  <div class="kick">2 · Estados de espírito</div>
+  <h2>O humor segue o hábito</h2>
+  <p class="lead">Sobe com dias seguidos de Entendi e cai com dias inteiros sem abrir o termo. Quando os dois acontecem, a ausência pesa mais: ele fica triste mesmo com uma sequência antiga. A mudança é gradual: luz, flutuação e postura vão mudando aos poucos.</p>
+  <div class="escala">
+    <div class="hum"><div class="tela"><img src="img/radiante.png" alt=""></div><h3>Radiante</h3><span class="regra">7+ dias seguidos</span><ul><li><b>Capacete dourado</b> e <b>óculos escuros</b>: descem do alto e encaixam com um reflexo na lente</li><li>Luz dourada e brilhos saindo dele</li><li>Chega comemorando; flutua alto e rápido</li></ul></div>
+    <div class="hum"><div class="tela"><img src="img/feliz.png" alt=""></div><h3>Feliz</h3><span class="regra">3 a 6 dias seguidos</span><ul><li>Sorrisos soltos e pulinhos</li><li>Luz levemente dourada, alguns brilhos</li><li>Contadores dourados no app</li></ul></div>
+    <div class="hum"><div class="tela"><img src="img/normal.png" alt=""></div><h3>Normal</h3><span class="regra">0 a 2 dias seguidos</span><ul><li>Luz branca</li><li>Respira, olha em volta, pisca</li><li>Pulinho e olhar curioso para chamar</li></ul></div>
+    <div class="hum"><div class="tela"><img src="img/tristinho.png" alt=""></div><h3>Tristinho</h3><span class="regra">2 ou 3 dias sem abrir</span><ul><li>Cabeça um pouco baixa</li><li>Olhares tristes de vez em quando</li><li>Flutua mais devagar e a luz cai</li></ul></div>
+    <div class="hum"><div class="tela"><img src="img/triste.png" alt=""></div><h3>Triste</h3><span class="regra">4 a 6 dias sem abrir</span><ul><li>Olhos tristes o tempo todo</li><li>Entra afundando e acena sem força</li><li>Suspira; às vezes cai uma lágrima</li></ul></div>
+    <div class="hum"><div class="tela"><img src="img/abandonado.png" alt=""></div><h3>Abandonado</h3><span class="regra">7+ dias sem abrir</span><ul><li>Cabeça caída, quase parado</li><li>Luz bem fraca</li><li>Lágrimas frequentes; ao ser clicado, festeja o reencontro</li></ul></div>
+  </div>
+  <div class="barra"></div>
+  <div class="barra-leg"><span>mais dias seguidos com Entendi</span><span>mais dias sem abrir o termo</span></div>
+  <div class="rod"><span>Chief · jornada do usuário</span><span>3</span></div>
+</section>
+
+<!-- 4 · recompensa dourada -->
+<section class="pg">
+  <div class="kick">3 · Sequência e recompensa</div>
+  <h2>Dourado para quem volta todo dia</h2>
+  <div class="duas">
+    <div>
+      <div class="cards">
+        <figure><img src="img/card-antes.png" alt=""><figcaption>2 dias seguidos: contador normal, em preto.</figcaption></figure>
+        <figure><img src="img/card-dourado.png" alt=""><figcaption>O Entendi de hoje fecha 3 dias: o número e os dias da semana ficam dourados e aparece o selo <span class="selo ouro">★ 3 seguidos</span>, com um reflexo passando.</figcaption></figure>
+      </div>
+    </div>
+    <div class="niveis">
+      <div class="nivel"><span class="dias">3</span><div class="tela"><img src="img/feliz.png" alt=""></div><div><h3>Feliz</h3><p>Contadores dourados e selo “N seguidos” no app. Ele sorri, dá pulinhos e solta alguns brilhos.</p></div></div>
+      <div class="nivel"><span class="dias">7</span><div class="tela"><img src="img/radiante.png" alt=""></div><div><h3>Radiante: “eu sou o cara”</h3><p>Capacete dourado, óculos escuros e brilhos dourados o tempo todo. Ao estudar, os óculos escuros sobem e dão lugar aos de leitura.</p></div></div>
+      <div class="nivel"><span class="dias" style="color:#8a8a90">0</span><div class="tela"><img src="img/reencontro.png" alt=""></div><div><h3>Perdeu a sequência</h3><p>Um dia sem Entendi zera a contagem; dias sem abrir o deixam triste. Abrir de novo traz o humor de volta na hora, com um pulo de reencontro.</p></div></div>
+    </div>
+  </div>
+  <div class="rod"><span>Chief · jornada do usuário</span><span>4</span></div>
+</section>
+
+<!-- 5 · regras -->
+<section class="pg">
+  <div class="kick">4 · Regras</div>
+  <h2>Como o humor é calculado</h2>
+  <table class="tab">
+    <tr><th>Medida</th><th>Como conta</th><th>Onde fica</th></tr>
+    <tr><td>Dias seguidos</td><td>Dias consecutivos com Entendi, contando de hoje (se já marcou) ou de ontem para trás. O dia vira no horário escolhido.</td><td>Selo “N seguidos” e cor dos contadores</td></tr>
+    <tr><td>Dias sem abrir</td><td>Dias inteiros entre a última vez que o termo foi aberto e hoje. Abrir o termo zera na hora.</td><td>Humor do mascote</td></tr>
+    <tr><td>Prioridade</td><td>2+ dias sem abrir deixam o mascote triste, mesmo com sequência. Sem ausência, vale a sequência.</td><td>—</td></tr>
+  </table>
+  <table class="tab">
+    <tr><th>Humor</th><th>Quando</th><th>Ao chegar</th><th>Chamando</th><th>Aparência</th></tr>
+    <tr><td>Radiante</td><td>7+ seguidos</td><td>aparece, comemora girando, acena</td><td>pulinhos e comemoração</td><td>capacete dourado, óculos escuros, luz dourada, muitos brilhos</td></tr>
+    <tr><td>Feliz</td><td>3 a 6 seguidos</td><td>aparece com brilhos, acena</td><td>pulinhos, sorrisos</td><td>luz levemente dourada, poucos brilhos</td></tr>
+    <tr><td>Normal</td><td>início ou sequência curta</td><td>aparece e acena</td><td>pulinho, olhar curioso</td><td>luz branca</td></tr>
+    <tr><td>Tristinho</td><td>2 ou 3 sem abrir</td><td>aparece e acena</td><td>aceno desanimado, suspiro</td><td>cabeça baixa, luz mais fraca</td></tr>
+    <tr><td>Triste</td><td>4 a 6 sem abrir</td><td>sobe devagar, aceno fraco</td><td>aceno desanimado, suspiro</td><td>olhos tristes, lágrima de vez em quando</td></tr>
+    <tr><td>Abandonado</td><td>7+ sem abrir</td><td>sobe devagar, aceno fraco</td><td>aceno desanimado, suspiro</td><td>luz quase apagada, lágrimas frequentes</td></tr>
+  </table>
+  <div class="notas">
+    <div class="nota"><h3>Tema único</h3><p>O app agora tem só o tema Claro. O seletor de temas saiu do menu, que ficou com o horário e os termos salvos.</p></div>
+    <div class="nota"><h3>Clique quando triste</h3><p>Antes dos óculos, ele pula de alegria (reencontro). Ao abrir o termo, o humor volta para o normal na hora.</p></div>
+    <div class="nota"><h3>Fechou sem Entendi</h3><p>Com o termo pendente, ele volta triste e afunda. Não entra na sequência, mas também não conta como dia sem abrir.</p></div>
+  </div>
+  <div class="rod"><span>Chief · jornada do usuário</span><span>5</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+node_modules/
+dist/
+out/
+
+# o .blend é recriado pelo mascote/blender/modelar.py; o .blend1 é o backup do Blender
+*.blend
+*.blend1
+
+# prévias antigas de versões anteriores do app (ficam só no computador)
+/previa-*.png
+/refino-antes-depois.png
+
+# celular: o app em www/ sai de fonte/gerar.js (o Android copia para os assets na hora do sync)
+/celular/www/
+/celular/apk/
+
+# sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+
+# vídeo de divulgação: pesado, fica fora do repositório (vai no Release se precisar)
+/video/
+
+# notas internas de trabalho e vídeos de render (pesados): ficam só no computador
+/CONTINUAR.md
+/mascote/render/*.mp4
+
+# blindagem: chaves, senhas, ambiente, builds, vídeo e arquivos do After nunca entram
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*chave*.properties
+.env
+.env.*
+celular/android/app/build/
+celular/android/build/
+celular/android/.gradle/
+*.apk
+*.aab
+*.exe
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.aep
+*.aepx
+*.zip

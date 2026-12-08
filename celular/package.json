@@ -1,0 +1,19 @@
+{
+  "name": "chief-vocabulario-celular",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Chief no celular (Android / iPhone) com Capacitor. O app em www/ é gerado por ../fonte/gerar.js.",
+  "scripts": {
+    "gerar": "node ../fonte/gerar.js",
+    "sync": "node ../fonte/gerar.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

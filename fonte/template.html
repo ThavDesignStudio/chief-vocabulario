@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chief · Vocabulário de negócios</title>
+<style>
+/* VOICE  calmo e futurista, de olhar e fechar
+   IDEA   um baralho de dias: hoje na frente, colorido; os anteriores atrás, em preto e branco
+   PICTURE cartão em superelipse com degradê do tema; ao jogar para baixo ele desce por baixo do vidro e revela o dia anterior
+   COLOUR and TYPE  preto + um tema de cor; Inter 300–500, tracking apertado
+   LAYOUT topo de vidro, pilha de cartões, pontos, widgets Cumpridos e Salvos */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/inter-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+:root{--mute:#8e8e93;--R:30px;--peek:34px;
+  --c1:#3b4361;--c2:#4b5170;--c3:#77718c;--c4:#c8876a;--c5:#ee7a42;--glow:255,112,48;--sh:28,12,8;--w1:163,80,154;--w2:201,120,122}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+html.el,html.el body{background:transparent}
+body{color:#fff;font:16px/1.5 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- vidro líquido: transparente, desfoque forte, aro de luz; sem cinza ---------- */
+.lg{position:relative;isolation:isolate;background:rgba(255,255,255,.025);
+  -webkit-backdrop-filter:blur(22px) saturate(200%);backdrop-filter:blur(22px) saturate(200%);
+  box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05))}
+/* aro de 1px que acompanha a curva: mais claro em cima à esquerda e embaixo à direita */
+.lg:not(.sq)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+  background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.white{background:radial-gradient(circle at 40% 30%,#fff 0%,#f1f1f4 50%,#d6d6dd 100%);color:#17171c;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 -2px 4px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+/* superelipse: a forma é desenhada por script (clip-path) e o aro por um svg com o mesmo traçado */
+.sq{position:relative}
+.rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+
+/* ---------- moldura ---------- */
+#app{position:fixed;inset:0;overflow:hidden;background:#000;
+  transition:clip-path .64s cubic-bezier(.2,.85,.2,1),transform .64s cubic-bezier(.2,.85,.2,1),opacity .28s ease}
+html.el #app{border-radius:var(--R);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+#app.closed{clip-path:circle(0 at var(--ox) var(--oy));transform:scale(.9);transform-origin:var(--ox) var(--oy);opacity:0;
+  transition-duration:.36s,.36s,.3s;transition-timing-function:cubic-bezier(.4,0,.7,.3)}
+#app.open{clip-path:circle(160% at var(--ox) var(--oy));transform-origin:var(--ox) var(--oy)}
+#app.notr{transition:none}
+.col{max-width:420px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative}
+
+.top{flex:none;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:20}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:opacity .2s,transform .2s}
+.rb:active{transform:scale(.94)}
+.rb:disabled{opacity:.3;cursor:default;transform:none}
+.day{text-align:center;font-size:16px;font-weight:500;line-height:1.2;letter-spacing:-.03em}
+.day small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:-.01em}
+.badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:#111;font-size:11px;font-weight:600;letter-spacing:0;display:grid;place-items:center;z-index:4}
+.badge:empty{display:none}
+
+/* ---------- pilha de cartões ---------- */
+.stage{flex:1;position:relative;min-height:0;touch-action:none}
+.card{position:absolute;left:18px;right:18px;top:var(--peek);bottom:12px;max-height:520px;margin:auto 0;
+  padding:24px 24px 20px;display:flex;flex-direction:column;transform-origin:50% 0;cursor:grab;
+  background:
+    radial-gradient(46% 7% at 50% 97%,rgba(var(--sh),.9),rgba(var(--sh),0) 100%),
+    radial-gradient(84% 20% at 50% 100%,rgba(var(--glow),.95),rgba(var(--glow),0) 100%),
+    linear-gradient(180deg,var(--c1) 0%,var(--c2) 40%,var(--c3) 62%,var(--c4) 84%,var(--c5) 100%);
+  transition:transform .62s cubic-bezier(.22,.9,.24,1),filter .62s ease,opacity .45s ease;will-change:transform}
+.card.drag{transition:none;cursor:grabbing}
+/* posição na pilha: 0 = na frente; 1 e 2 = dias anteriores atrás, em preto e branco; -1 = jogado para baixo */
+.card[data-d="0"]{z-index:10;transform:none}
+.card[data-d="1"]{z-index:9;transform:translateY(calc(var(--peek) * -.62)) scale(.92);filter:grayscale(1) brightness(.5) contrast(1.1)}
+.card[data-d="2"]{z-index:8;transform:translateY(calc(var(--peek) * -1)) scale(.84);filter:grayscale(1) brightness(.3) contrast(1.1)}
+.card[data-d="3"]{z-index:7;transform:translateY(calc(var(--peek) * -1)) scale(.78);filter:grayscale(1) brightness(.2);opacity:0}
+.card[data-d="-1"]{z-index:11;transform:translateY(calc(100% + 260px)) scale(.94);opacity:0;transition:transform .62s cubic-bezier(.5,0,.3,1),opacity .2s ease .42s}
+.card:not([data-d="0"]) .bar,.card:not([data-d="0"]) .txt{pointer-events:none}
+.ctop{display:flex;align-items:center;gap:10px}
+.chip{height:30px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:13px;font-weight:500}
+.cnt{margin-left:auto;font-size:13px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+h1{margin:18px 0 0;font-weight:500;font-size:40px;line-height:1.02;letter-spacing:-.058em;text-wrap:balance;overflow-wrap:anywhere}
+h1.s{font-size:32px;letter-spacing:-.052em}
+.sub{font-size:13px;color:rgba(255,255,255,.62);margin-top:6px;line-height:1.35;letter-spacing:-.012em}
+.dots{height:6px;margin:14px 0 12px;background:radial-gradient(circle,rgba(255,255,255,.45) 1px,transparent 1.5px) 0 50%/6px 6px repeat-x;flex:none}
+.txt{flex:1;min-height:0;overflow:hidden}
+.txt b{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);letter-spacing:-.01em}
+.txt p{margin:2px 0 10px;font-size:15px;line-height:1.45;color:rgba(255,255,255,.95);letter-spacing:-.022em}
+/* o texto se ajusta ao espaço real do cartão (ver fit()) */
+.f1 .txt p{font-size:14px;line-height:1.42}
+.f2 .txt p{font-size:13px;line-height:1.4}.f2 h1{font-size:32px;margin-top:14px}.f2 h1.s{font-size:27px}.f2 .dots{margin:10px 0 8px}
+.f3 .sub{display:none}.f3 .txt p{margin-bottom:6px}.f3 .dots{margin:8px 0 6px}
+html[data-mode=light] .f3 .exb{padding-top:9px;padding-bottom:1px}
+.bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 8px;border-radius:999px;margin-top:6px;background:rgba(var(--sh),.16)}
+.bar .rb{width:48px;height:48px}
+.bar .rb:hover{background:rgba(255,255,255,.12)}
+.got{height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15.5px;letter-spacing:-.03em;transition:background .25s,color .25s,transform .2s}
+.got:active{transform:scale(.96)}
+.got[aria-pressed=true]{background:rgba(0,0,0,.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.sv[aria-pressed=true] svg{fill:currentColor}
+.in{animation:in .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;filter:blur(10px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
+
+/* ---------- pé: o cartão que desce passa por baixo deste vidro ---------- */
+.dock{flex:none;height:204px;padding:0 18px 16px;display:flex;flex-direction:column;position:relative;z-index:30}
+.dock::before{content:"";position:absolute;inset:-36px 0 0;z-index:-1;pointer-events:none;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  -webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%);
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 26%,rgba(0,0,0,.78))}
+.pager{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;margin:4px 0 12px}
+.pd{display:flex;gap:6px}
+.pd button{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);transition:width .3s,background .3s;position:relative}
+.pd button::after{content:"";position:absolute;inset:-10px -4px}
+.pd button[aria-current=true]{width:20px;background:#fff}
+.hint{font-size:12px;color:var(--mute);letter-spacing:-.01em;text-align:center;white-space:nowrap}
+.wid{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+.w{padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.w1{background:linear-gradient(180deg,rgba(var(--w1),0) 0%,rgba(var(--w1),.16) 38%,rgba(var(--w1),.72) 100%)}
+.w2{background:linear-gradient(180deg,rgba(var(--w2),0) 0%,rgba(var(--w2),.16) 38%,rgba(var(--w2),.7) 100%)}
+.w h3{margin:0;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.9);letter-spacing:-.02em}
+.num{font-size:38px;font-weight:300;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.week{display:flex;gap:5px}
+.wk{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:0;color:rgba(255,255,255,.7);background:rgba(255,255,255,.1)}
+.wk.done{background:#fff;color:#17171c}
+.wk.today{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9);color:#fff}
+.wk.done.today{color:#17171c}
+.wk.future{opacity:.35}
+.w2 .white{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+
+/* ---------- menu: tema e salvos ---------- */
+.veil{position:fixed;inset:0;z-index:40;display:none;padding:58px 12px 12px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+html.el .veil{border-radius:var(--R)}
+.veil.open{display:block}
+.sheet{max-width:420px;margin:0 auto;max-height:100%;overflow:auto;border-radius:36px;padding:20px 20px 8px;scrollbar-width:none;background:rgba(10,10,12,.55)}
+.sheet::-webkit-scrollbar{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sh h3{margin:0;font-size:22px;font-weight:500;letter-spacing:-.045em}
+.lbl{font-size:12px;font-weight:500;color:rgba(255,255,255,.55);margin:14px 0 10px;letter-spacing:-.01em}
+.item{padding:14px 0;border-top:.5px solid rgba(255,255,255,.18)}
+.item b{font-size:17px;font-weight:500;letter-spacing:-.04em}
+.item p{margin:4px 0 0;font-size:14px;color:rgba(255,255,255,.88);-webkit-user-select:text;user-select:text}
+.item p+p{color:rgba(255,255,255,.6)}
+.empty{padding:6px 0 24px;color:rgba(255,255,255,.65);font-size:14px}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;background:rgba(14,14,16,.6)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- tema Claro: cinza claro, cartão branco, exemplo em bloco preto ---------- */
+html[data-mode=light] body{color:#111}
+html[data-mode=light] #app{background:#eeeeef}
+html.el[data-mode=light] #app{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
+html[data-mode=light] button:focus-visible{outline-color:#111}
+html[data-mode=light] .lg{background:rgba(255,255,255,.72);box-shadow:0 6px 20px rgba(0,0,0,.05)}
+html[data-mode=light] .lg::before{display:none}
+html[data-mode=light] .lg:not(.sq)::after{background:linear-gradient(140deg,#fff,rgba(0,0,0,.05) 40%,rgba(0,0,0,.08))}
+html[data-mode=light] .top .rb{background:#fff}
+html[data-mode=light] .day small,html[data-mode=light] .hint{color:#86868b}
+html[data-mode=light] .badge{background:#111;color:#fff}
+html[data-mode=light] .rim stop{stop-color:#000}
+html[data-mode=light] .rim{opacity:.16}
+html[data-mode=light] .card{background:#fff;color:#111}
+html[data-mode=light] .card[data-d="1"]{filter:brightness(.88)}
+html[data-mode=light] .card[data-d="2"]{filter:brightness(.8)}
+html[data-mode=light] .card[data-d="3"]{filter:brightness(.75)}
+html[data-mode=light] .chip{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .chip::after{display:none}
+html[data-mode=light] .cnt{color:#86868b}
+html[data-mode=light] .sub,html[data-mode=light] .txt b{color:#86868b}
+html[data-mode=light] .dots{background-image:radial-gradient(circle,rgba(0,0,0,.22) 1px,transparent 1.5px)}
+html[data-mode=light] .txt p{color:#1d1d1f}
+html[data-mode=light] .exb{background:#111;border-radius:22px;padding:12px 16px 4px;margin-top:calc(2px + var(--gap,0px))}
+html[data-mode=light] .exb b{color:rgba(255,255,255,.55)}
+html[data-mode=light] .exb p{color:#fff}
+/* um toque de cor: nome e texto em azul-noite, rótulos e o dia em dourado */
+html[data-mode=light] .card h1{color:#00131F}
+html[data-mode=light] .defb p{color:#00131F}
+html[data-mode=light] .defb b,html[data-mode=light] .cnt{color:#b18c54}
+html[data-mode=light] .exb b{color:#b18c54}
+html[data-mode=light] .chip{color:#00131F}
+html[data-mode=light] .bar{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .bar::after{display:none}
+html[data-mode=light] .bar .rb:hover{background:rgba(0,0,0,.06)}
+html[data-mode=light] .got{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .got[aria-pressed=true]{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+html[data-mode=light] .dock::before{background:linear-gradient(rgba(238,238,239,0),rgba(238,238,239,.82) 26%,#eeeeef)}
+html[data-mode=light] .pd button{background:rgba(0,0,0,.16)}
+html[data-mode=light] .pd button[aria-current=true]{background:#111}
+html[data-mode=light] .w1,html[data-mode=light] .w2{background:#fff;box-shadow:none}
+html[data-mode=light] .w h3{color:#1d1d1f}
+html[data-mode=light] .wk{background:#f0f0f2;color:#86868b}
+html[data-mode=light] .wk.done,html[data-mode=light] .wk.done.today{background:#111;color:#fff}
+html[data-mode=light] .wk.today{box-shadow:inset 0 0 0 1.5px #111;color:#111}
+html[data-mode=light] .w2 .white{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .veil{background:rgba(238,238,239,.45)}
+html[data-mode=light] .sheet{background:rgba(255,255,255,.82)}
+html[data-mode=light] .lbl,html[data-mode=light] .item p+p{color:#86868b}
+html[data-mode=light] .item{border-top-color:rgba(0,0,0,.08)}
+html[data-mode=light] .item p,html[data-mode=light] .empty{color:#1d1d1f}
+html[data-mode=light] .toast{background:rgba(255,255,255,.9);color:#111;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+/* ---------- sequência dourada: 3 dias seguidos ou mais com Entendi (o mascote fica feliz) ---------- */
+.nl{display:flex;align-items:center;gap:8px}
+.selo{position:relative;display:none;align-items:center;gap:4px;height:24px;padding:0 10px 0 7px;border-radius:999px;overflow:hidden;
+  font-size:11.5px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5b3d00;
+  background:linear-gradient(135deg,#fff4c9 0%,#f2c94c 38%,#d4a017 64%,#f6da78 100%);
+  box-shadow:0 3px 10px rgba(196,140,20,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+.selo svg{width:13px;height:13px;fill:currentColor;flex:none}
+.selo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.8) 48%,transparent 66%);
+  transform:translateX(-130%);animation:reluz 3.4s ease-in-out infinite}
+@keyframes reluz{0%,58%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+html.ouro .selo{display:inline-flex}
+html.ouro .wk.done,html.ouro .wk.done.today{background:linear-gradient(135deg,#f6da78,#d4a017 55%,#b8860b);color:#fff;box-shadow:0 2px 6px rgba(196,140,20,.35)}
+html.ouro #gn{background:linear-gradient(180deg,#e8b730,#a87a06);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){.selo::after{animation:none}}
+/* ---------- horário do termo ---------- */
+.setup .sheet{padding:26px 22px 20px}
+.setup h3{margin:0;font-size:24px;font-weight:500;letter-spacing:-.05em;line-height:1.15}
+.setup .lead{margin:8px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.66)}
+.clock{display:flex;align-items:center;justify-content:space-between;margin:26px 0 18px}
+.clock output{font-size:64px;font-weight:300;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.step{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:300}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:22px}
+.presets button{height:34px;border-radius:999px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.presets button[aria-pressed=true]{background:#fff;color:#111;box-shadow:none}
+.primary{width:100%;height:50px;border-radius:999px;font-weight:500;font-size:15.5px;letter-spacing:-.03em}
+.when{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.when span{font-size:15px;letter-spacing:-.03em}
+.pill{height:34px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:500}
+html[data-mode=light] .setup .lead{color:#6e6e73}
+html[data-mode=light] .presets button{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .presets button[aria-pressed=true]{background:#111;color:#fff}
+html[data-mode=light] .primary.white{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .step,html[data-mode=light] .pill{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .step::after,html[data-mode=light] .pill::after{display:none}
+/* ---------- desativar / desinstalar ---------- */
+.so-app{display:none}
+html.el .so-app{display:block;padding-bottom:16px}
+.desat{width:100%;height:44px;margin-top:12px;border-radius:999px;font-size:14px;font-weight:500;color:#c4262e;background:rgba(196,38,46,.07)}
+.adeus .sheet{padding:22px 22px 18px;text-align:center}
+.adeus .masc{width:118px;height:auto;display:block;margin:2px auto 8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+.adeus h3{margin:0;font-size:22px;font-weight:500;letter-spacing:-.05em;line-height:1.15}
+.adeus .lead{margin:8px 0 18px;font-size:14px;line-height:1.45;color:#6e6e73}
+.passo-a{display:none}
+.adeus[data-passo="1"] [data-passo="1"],.adeus[data-passo="2"] [data-passo="2"],.adeus[data-passo="3"] [data-passo="3"]{display:block}
+.perigo{width:100%;height:46px;margin-top:8px;border-radius:999px;font-size:15px;font-weight:500;color:#c4262e;background:#f2f2f3}
+.primary.cheio{background:#c4262e;color:#fff;box-shadow:0 6px 16px rgba(196,38,46,.28)}
+.link{display:block;margin:10px auto 0;padding:8px 14px;font-size:14px;color:#6e6e73;background:none}
+.adeus[data-passo="3"] .masc{animation:afunda 2.4s ease-in .3s forwards}
+@keyframes afunda{to{transform:translateY(30px);opacity:0}}
+/* telas baixas (notebook 1366x768): a parte de baixo fica mais compacta para o card caber */
+@media(max-height:760px){
+  .top{height:60px}
+  .dock{height:150px;padding-bottom:12px}
+  .pager{margin:2px 0 8px}
+  .w{padding:10px 12px}
+  .num{font-size:30px}
+  .wk{width:20px;height:20px;font-size:9px}
+  .w2 .white{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){.in{animation:none}.card{transition:opacity .2s}#app{transition:opacity .2s}#app.closed{transform:none;clip-path:none}}
+/* telas bem baixas (celular pequeno, como o iPhone SE): topo, pé e card mais compactos */
+@media(max-height:700px){
+  .top{height:52px}
+  .dock{height:146px;padding-bottom:10px}
+  .pager{margin:0 0 6px}
+  .card{padding:20px 20px 16px}
+  .bar{height:56px}.bar .rb,.got{height:44px}.bar .rb{width:44px}
+  .w{padding:8px 12px}
+  .num{font-size:26px}
+}
+/* ---------- celular (app Android/iPhone, gerado com html.cel por fonte/gerar.js) ----------
+   a tela respeita o entalhe e a barra de gestos; o fundo é o do tema, sem preto nas bordas */
+html.cel,html.cel body{background:#eeeeef}
+html.cel .col{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+html.cel .veil{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+html.cel .toast{top:calc(84px + env(safe-area-inset-top))}
+html.cel .so-app{display:block;padding-bottom:16px}
+html.cel #desat{display:none}
+</style>
+</head>
+<body>
+<div id="app" class="open">
+ <div class="col">
+  <div class="top">
+    <button class="rb lg" id="menu" aria-label="Menu: horário e termos salvos"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="badge" id="nb"></span></button>
+    <div class="day" id="dd">Hoje</div>
+    <button class="rb lg" id="home" aria-label="Voltar para hoje"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+
+  <div class="stage" id="stack"></div>
+
+  <div class="dock">
+    <div class="pager">
+      <div class="pd" id="pd" aria-label="Dias"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="wid">
+      <section class="w w1 lg sq" data-sq=".44">
+        <h3>Dias cumpridos</h3>
+        <div class="nl"><div class="num" id="gn">0</div>
+          <span class="selo" id="selo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span></span></span></div>
+        <div class="week" id="week" aria-label="Semana"></div>
+      </section>
+      <section class="w w2 lg sq" data-sq=".44">
+        <h3>Salvos</h3>
+        <div class="num" id="sn">0</div>
+        <button class="white" id="list" aria-label="Ver termos salvos"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </section>
+    </div>
+  </div>
+ </div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="st">
+    <div class="sh"><h3 id="st">Menu</h3><button class="rb lg" id="close" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lbl">Horário</div>
+    <div class="when"><span id="wtxt">Todo dia às 08:00</span><button class="pill lg" id="when">Alterar</button></div>
+    <div class="lbl" id="lgl">Idioma</div>
+    <div class="when"><span id="lgt">Português</span><button class="pill lg" id="lgb">English</button></div>
+    <div class="lbl" id="sl">Salvos</div>
+    <div id="items"></div>
+    <div class="so-app">
+      <div class="lbl">Chief</div>
+      <div class="when"><span id="ptxt">Aparece todo dia no horário</span><button class="pill lg" id="pausa">Pausar</button></div>
+      <button class="desat" id="desat">Desativar ou desinstalar</button>
+    </div>
+  </div>
+</div>
+<div class="veil adeus" id="adeus">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="adt">
+    <img class="masc" src="img/mascote-triste.png" alt="">
+    <div class="passo-a" data-passo="1">
+      <h3 id="adt">Vai deixar o Chief?</h3>
+      <p class="lead">Se precisar de um tempo, dá para só pausar: o Chief para de aparecer e o seu progresso fica guardado.</p>
+      <button class="primary white" id="ad-pausa">Pausar o Chief</button>
+      <button class="perigo" id="ad-desinst">Desinstalar</button>
+      <button class="link" id="ad-fica">Cancelar</button>
+    </div>
+    <div class="passo-a" data-passo="2">
+      <h3>Desinstalar mesmo?</h3>
+      <p class="lead" id="ad-perda">O app sai do computador e apaga o seu progresso. Isso não dá para desfazer.</p>
+      <button class="primary cheio" id="ad-sim">Desinstalar</button>
+      <button class="link" id="ad-volta">Voltar</button>
+    </div>
+    <div class="passo-a" data-passo="3">
+      <h3>Até logo</h3>
+      <p class="lead" id="ad-fim">O Chief agradece por aprender com ele. O app vai fechar e se desinstalar.</p>
+    </div>
+  </div>
+</div>
+<div class="veil setup" id="setup">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="sut">
+    <h3 id="sut">Que horas é o seu termo?</h3>
+    <p class="lead">Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.</p>
+    <div class="clock">
+      <button class="step lg" id="tminus" aria-label="15 minutos antes">−</button>
+      <output id="tval">08:00</output>
+      <button class="step lg" id="tplus" aria-label="15 minutos depois">+</button>
+    </div>
+    <div class="presets" id="presets"></div>
+    <button class="primary white" id="tok">Começar</button>
+  </div>
+</div>
+<div class="toast lg" id="toast"></div>
+
+<script>
+{
+const CAT={fin:"Finanças",mkt:"Marketing",ven:"Vendas",est:"Estratégia",ges:"Gestão",sta:"Startups",dad:"Métricas",tec:"Tecnologia"};
+/*TERMS*/
+const $=s=>document.querySelector(s);
+const G=window.glos;
+/* ---------- idioma: vem do sistema e pode ser trocado no menu (PT-BR / EN) ---------- */
+let EN=false,LOC="pt-BR";
+const tr=(pt,en)=>EN?en:pt;
+const CAT_PT=CAT,CAT_EN={fin:"Finance",mkt:"Marketing",ven:"Sales",est:"Strategy",ges:"Management",sta:"Startups",dad:"Metrics",tec:"Technology"};
+T.forEach((t,i)=>t.x=i);
+const V=t=>EN&&typeof T_EN!=="undefined"?T_EN[t.x]:t;   /* o que aparece; a chave salva é sempre o nome em português */
+const STATIC=[
+  ["title","textContent","Chief · Vocabulário de negócios","Chief · Business vocabulary"],
+  ["#menu","aria-label","Menu: horário e termos salvos","Menu: time and saved terms"],
+  ["#home","aria-label","Voltar para hoje","Back to today"],
+  ["#pd","aria-label","Dias","Days"],
+  [".w1 h3","textContent","Dias cumpridos","Days done"],
+  ["#week","aria-label","Semana","Week"],
+  [".w2 h3","textContent","Salvos","Saved"],
+  ["#list","aria-label","Ver termos salvos","See saved terms"],
+  ["#close","aria-label","Fechar","Close"],
+  ["#veil .lbl","textContent","Horário","Time"],
+  ["#when","textContent","Alterar","Change"],
+  ["#lgl","textContent","Idioma","Language"],
+  ["#lgt","textContent","Português","English"],
+  ["#lgb","textContent","English","Português"],
+  ["#desat","textContent","Desativar ou desinstalar","Turn off or uninstall"],
+  ["#adt","textContent","Vai deixar o Chief?","Leaving Chief?"],
+  ['#adeus [data-passo="1"] .lead',"textContent","Se precisar de um tempo, dá para só pausar: o Chief para de aparecer e o seu progresso fica guardado.","If you need a break, you can just pause: Chief stops showing up and your progress is kept."],
+  ["#ad-desinst","textContent","Desinstalar","Uninstall"],
+  ["#ad-fica","textContent","Cancelar","Cancel"],
+  ['#adeus [data-passo="2"] h3',"textContent","Desinstalar mesmo?","Really uninstall?"],
+  ["#ad-sim","textContent","Desinstalar","Uninstall"],
+  ["#ad-volta","textContent","Voltar","Back"],
+  ['#adeus [data-passo="3"] h3',"textContent","Até logo","See you"],
+  ["#ad-fim","textContent","O Chief agradece por aprender com ele. O app vai fechar e se desinstalar.","Chief thanks you for learning with him. The app will close and uninstall itself."],
+  ["#sut","textContent","Que horas é o seu termo?","What time is your term?"],
+  ["#tminus","aria-label","15 minutos antes","15 minutes earlier"],
+  ["#tplus","aria-label","15 minutos depois","15 minutes later"]];
+function applyStatic(){document.documentElement.lang=EN?"en":"pt-BR";
+  STATIC.forEach(([q,p,pt,en])=>{const el=document.querySelector(q);if(!el)return;const v=EN?en:pt;if(p==="textContent")el.textContent=v;else el.setAttribute(p,v)});
+  const sl=document.querySelector(".so-app .lbl");if(sl)sl.textContent="Chief";
+  $(".setup .lead").textContent=CEL?tr("Todo dia, nesse horário, o Chief te chama com um termo novo. É só tocar no aviso.","Every day at this time, Chief calls you with a new term. Just tap the alert.")
+    :tr("Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.","Every day at this time, Chief shows up in the corner of the screen with a new term. Just click him.")}
+function setLang(l){EN=l==="en";LOC=EN?"en-US":"pt-BR";Object.keys(CAT).forEach(k=>CAT[k]=(EN?CAT_EN:CAT_PT0)[k]);applyStatic()}
+const CAT_PT0={...CAT};
+/* celular: a ponte (celular/ponte.js) faz o papel do Electron, mas a tela é a de um app de celular */
+const CEL=document.documentElement.classList.contains("cel");
+if(G&&!CEL)document.documentElement.classList.add("el");
+const N=T.length,DAYS=7;
+let ls={};try{ls=JSON.parse(localStorage.getItem("termo")||"{}")||{}}catch(e){}
+ls.got=ls.got&&typeof ls.got==="object"?ls.got:{};ls.saved=Array.isArray(ls.saved)?ls.saved:[];
+const save=()=>{try{localStorage.setItem("termo",JSON.stringify(ls))}catch(e){}};
+setLang(ls.lang==="en"||ls.lang==="pt"?ls.lang:(/^pt/i.test(navigator.language||"pt")?"pt":"en"));
+
+/* ---------- temas ---------- */
+/* um tema só: claro (pedido em 07/12/2026) */
+const THEMES={
+  claro:{n:"Claro",light:1,c:["#ffffff","#fafafa","#f2f2f3","#e6e6e8","#d9d9dc"],g:"255,255,255",s:"0,0,0",w1:"0,0,0",w2:"0,0,0",ink:"#111111"}};
+const theme=()=>"claro";
+function applyTheme(){const t=THEMES[theme()],r=document.documentElement.style;document.documentElement.dataset.mode=t.light?"light":"dark";
+  t.c.forEach((c,k)=>r.setProperty("--c"+(k+1),c));r.setProperty("--glow",t.g);r.setProperty("--sh",t.s);r.setProperty("--w1",t.w1);r.setProperty("--w2",t.w2);
+  if(window.glos&&window.glos.theme)window.glos.theme({a:t.c[0],b:t.c[2],c:t.c[4],g:t.g,ink:t.ink||"#fff"})}
+applyTheme();
+
+/* ordem fixa e embaralhada; o dia vira às 8h */
+let a=20261206;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const perm=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+const termDay=(off=0)=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);const d=new Date(Date.now()-(h*60+m)*6e4);d.setDate(d.getDate()+off);return d};
+const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const mins=()=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);return h*60+m};
+const keyOf=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const dayNum=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const idxOf=d=>perm[((dayNum(d)%N)+N)%N];
+const cap=s=>s.replace(/^./,c=>c.toUpperCase());
+const wday=d=>cap(d.toLocaleDateString(LOC,{weekday:"long"})).split("-")[0];
+if(!ls.start){ls.start=dayNum(termDay());save()}
+
+/* ---------- superelipse (a curva contínua dos ícones da Apple) ---------- */
+function sqPath(w,h,r,n){
+  r=Math.min(r,w/2,h/2);const k=22,e=2/n,pts=[];
+  const C=[[w-r,r,1,-1],[w-r,h-r,1,1],[r,h-r,-1,1],[r,r,-1,-1]];
+  C.forEach(([cx,cy,sx,sy],q)=>{for(let i=0;i<=k;i++){let t=i/k*Math.PI/2;if(q%2===0)t=Math.PI/2-t;
+    const x=cx+sx*r*Math.pow(Math.cos(t),e),y=cy+sy*r*Math.pow(Math.sin(t),e);pts.push(x.toFixed(1)+" "+y.toFixed(1))}});
+  return "M"+pts.join("L")+"Z"}
+let gid=0;
+const ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+  const d=sqPath(w,h,Math.min(w,h)*(+el.dataset.sq||.36),4.2);el.style.clipPath=`path("${d}")`;
+  const s=el.querySelector(":scope>.rim");s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.querySelector("path").setAttribute("d",d)}));
+function makeSq(el){const id="r"+(gid++);
+  el.insertAdjacentHTML("beforeend",`<svg class="rim" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset=".66" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".32"/></linearGradient></defs>
+    <path fill="none" stroke="url(#${id})" stroke-width="2"/></svg>`);ro.observe(el)}
+document.querySelectorAll(".sq").forEach(makeSq);
+
+const ICON={
+  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>',
+  thumb:'<svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7zm0 0l4-7.2a1.8 1.8 0 0 1 3.3 1.3L13.5 10h5.1a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.3 20H7"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mark:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>'};
+
+/* ---------- pilha: hoje na frente, dias anteriores atrás ---------- */
+let off=0,todayKey="";
+const termOf=o=>T[idxOf(termDay(o))];
+const cardOf=o=>document.querySelector(`.card[data-o="${o}"]`);
+function buildStack(){
+  todayKey=keyOf(termDay());
+  const st=$("#stack");st.textContent="";
+  for(let k=0;k<DAYS;k++){
+    const o=-k,d=termDay(o),t=T[idxOf(d)],n=dayNum(d)-ls.start+1;
+    const c=document.createElement("section");c.className="card sq";c.dataset.o=o;c.dataset.sq=".36";
+    c.innerHTML=`<div class="ctop"><span class="chip lg"></span><span class="cnt"></span></div>
+      <div class="head"><h1></h1><div class="sub"></div></div>
+      <div class="dots"></div>
+      <div class="txt"><div class="defb"><b>${tr("O que é","What it is")}</b><p class="def"></p></div><div class="exb"><b>${tr("Na prática","In practice")}</b><p class="ex"></p></div></div>
+      <div class="bar lg">
+        <button class="rb cp" aria-label="${tr("Copiar definição","Copy definition")}">${ICON.copy}</button>
+        <button class="got white" aria-pressed="false"><span></span></button>
+        <button class="rb sv" aria-pressed="false">${ICON.mark}</button>
+      </div>`;
+    c.querySelector(".chip").textContent=CAT[t[2]];
+    c.querySelector(".cnt").textContent=n>=1?tr("Dia ","Day ")+n:"";
+    const v=V(t),h=c.querySelector("h1");h.textContent=v[0];if(v[0].length>15)h.className="s";
+    const sb=c.querySelector(".sub");sb.textContent=v[1];sb.hidden=!v[1];
+    c.querySelector(".def").textContent=v[3];c.querySelector(".ex").textContent=v[4];
+    c.querySelector(".cp").onclick=()=>copy(t);
+    c.querySelector(".got").onclick=()=>{if(ls.got[t[0]])delete ls.got[t[0]];else{ls.got[t[0]]=1;G&&G.ok&&G.ok()}save();refresh()};
+    c.querySelector(".sv").onclick=()=>{const v=ls.saved.includes(t[0]);ls.saved=v?ls.saved.filter(x=>x!==t[0]):[t[0],...ls.saved];save();refresh();toast(v?tr("Removido dos salvos","Removed from saved"):tr("Termo salvo","Term saved"))};
+    st.append(c);makeSq(c);
+  }
+  $("#pd").innerHTML=Array.from({length:DAYS},(_,k)=>`<button data-o="${-k}" aria-label="${k===0?tr("Hoje","Today"):k===1?tr("Ontem","Yesterday"):tr("Há "+k+" dias",k+" days ago")}"></button>`).join("");
+  off=1;refresh();setDay(0,false);fit();document.fonts.ready.then(fit);
+}
+function fit(){document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3");c.style.removeProperty("--gap");const x=c.querySelector(".txt");
+  for(const f of ["f1","f2","f3"]){if(x.scrollHeight<=x.clientHeight+1)break;c.classList.add(f)}
+  // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Na prática" (até 22px)
+  const e=c.querySelector(".exb"),sobra=x.clientHeight-(e.offsetTop+e.offsetHeight-x.offsetTop);if(sobra>2)c.style.setProperty("--gap",Math.min(22,Math.round(sobra/2))+"px")})}
+addEventListener("resize",fit);
+function layout(){document.querySelectorAll(".card").forEach(c=>{const d=Math.min(3,off-(+c.dataset.o));c.dataset.d=d;c.setAttribute("aria-hidden",d!==0);
+  c.querySelectorAll("button").forEach(b=>b.tabIndex=d===0?0:-1)})}
+function refresh(){
+  document.querySelectorAll(".card").forEach(c=>{const t=termOf(+c.dataset.o),g=!!ls.got[t[0]],s=ls.saved.includes(t[0]);
+    const b=c.querySelector(".got");b.setAttribute("aria-pressed",g);b.innerHTML=(g?tr("Entendido","Got it!"):tr("Entendi","Got it"))+(g?ICON.check:ICON.thumb);
+    const v=c.querySelector(".sv");v.setAttribute("aria-pressed",s);v.setAttribute("aria-label",s?tr("Remover dos salvos","Remove from saved"):tr("Salvar termo","Save term"))});
+  /* dias cumpridos: semana atual, de segunda a domingo */
+  const today=termDay(),dow=(today.getDay()+6)%7;
+  $("#week").innerHTML=(EN?["M","T","W","T","F","S","S"]:["S","T","Q","Q","S","S","D"]).map((l,k)=>{const o=k-dow,t=termOf(o);
+    const cls=["wk",o>0?"future":"",o===0?"today":"",o<=0&&ls.got[t[0]]?"done":""].join(" ");
+    return `<span class="${cls}" title="${termDay(o).toLocaleDateString(LOC,{weekday:"long",day:"numeric"})}">${l}</span>`}).join("");
+  $("#gn").textContent=Object.keys(ls.got).length;
+  $("#sn").textContent=ls.saved.length;$("#nb").textContent=ls.saved.length||"";
+  if(G&&G.badge)G.badge(!ls.got[termOf(0)[0]]);
+  enviarHumor();
+}
+/* ---------- humor do mascote ----------
+   sobe com dias seguidos de Entendi (3+ feliz e dourado, 7+ radiante) e cai com dias
+   inteiros sem abrir o termo (2+ tristinho, 4+ triste, 7+ abandonado) */
+const diaDe=k=>{const p=String(k||"").split("-").map(Number);return p.length===3&&p.every(n=>n>0)?dayNum(new Date(p[0],p[1]-1,p[2])):null};
+function sequencia(){let o=ls.got[termOf(0)[0]]?0:-1,n=0;
+  while(n<366&&dayNum(termDay(o))>=ls.start&&ls.got[termOf(o)[0]]){n++;o--}return n}
+function humorAtual(){
+  const hoje=dayNum(termDay()),seq=sequencia();
+  const visto=ls.seenDay??diaDe(ls.seen)??ls.start;
+  const perdidos=Math.max(0,hoje-visto-1);
+  const h=perdidos>=7?"abandonado":perdidos>=4?"triste":perdidos>=2?"tristinho":seq>=7?"radiante":seq>=3?"feliz":"normal";
+  return {h,seq,perdidos}}
+function enviarHumor(){const m=humorAtual();
+  document.documentElement.classList.toggle("ouro",m.seq>=3);
+  $("#selo span").textContent=m.seq+tr(" seguidos"," in a row");$("#selo").title=m.seq+tr(" dias seguidos com Entendi"," days in a row with Got it");
+  if(G&&G.humor)G.humor(m)}
+function setDay(o,anim){
+  o=Math.max(-(DAYS-1),Math.min(0,o));
+  const changed=o!==off;off=o;const d=termDay(o);layout();
+  $("#dd").textContent="";$("#dd").append(o===0?tr("Hoje","Today"):o===-1?tr("Ontem","Yesterday"):wday(d));
+  const sm=document.createElement("small");sm.textContent=d.toLocaleDateString(LOC,{day:"numeric",month:"long"});$("#dd").append(sm);
+  $("#home").disabled=o===0;
+  document.querySelectorAll("#pd button").forEach(b=>b.setAttribute("aria-current",+b.dataset.o===o));
+  $("#hint").textContent=o===0?((new Date().getHours()*60+new Date().getMinutes())<mins()?tr("Novo termo hoje às ","New term today at "):tr("Novo termo amanhã às ","New term tomorrow at "))+(ls.time||"08:00")+(ls.nav?"":tr(" · jogue para baixo"," · swipe down")):o===-(DAYS-1)?tr("Últimos 7 dias","Last 7 days"):ls.nav?"":tr("Jogue para cima para voltar","Swipe up to go back");
+  if(anim&&changed&&!ls.nav){ls.nav=1;save()}
+  if(anim&&changed)blurIn(o,120);
+  return changed;
+}
+function blurIn(o,delay=0){const h=cardOf(o)?.querySelector(".head");if(!h)return;h.classList.remove("in");void h.offsetWidth;h.style.animationDelay=delay+"ms";h.classList.add("in")}
+const go=o=>setDay(o,true);
+const older=()=>go(off-1),newer=()=>go(off+1);
+
+/* roda do mouse / trackpad: o gesto para baixo joga o cartão para baixo (dia anterior) */
+let acc=0,lockUntil=0,lastWheel=0;
+addEventListener("wheel",e=>{
+  if($("#veil").classList.contains("open")||$("#setup").classList.contains("open")||$("#adeus").classList.contains("open"))return;
+  e.preventDefault();const now=performance.now(),gap=now-lastWheel;lastWheel=now;
+  if(now<lockUntil){lockUntil=Math.max(lockUntil,now+90);return}   /* ignora a inércia do trackpad */
+  if(gap>250)acc=0;acc+=e.deltaY;
+  if(Math.abs(acc)>36){const moved=acc<0?setDay(off-1,true):setDay(off+1,true);acc=0;if(moved)lockUntil=now+620}
+},{passive:false});
+
+/* arrastar o cartão com o mouse ou o dedo */
+let dr=null;
+$("#stack").addEventListener("pointerdown",e=>{
+  const c=e.target.closest(".card");if(!c||c.dataset.d!=="0"||e.target.closest("button")||e.button!==0)return;
+  dr={y:e.clientY,c,n:cardOf(off+1),dy:0,id:e.pointerId};c.setPointerCapture(e.pointerId);
+});
+$("#stack").addEventListener("pointermove",e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.dy=e.clientY-dr.y;
+  if(Math.abs(dr.dy)<4)return;
+  dr.c.classList.add("drag");
+  if(dr.dy>0){dr.c.style.transform=`translateY(${dr.dy}px)`}
+  else if(dr.n){dr.n.classList.add("drag");dr.n.style.opacity=1;dr.n.style.transform=`translateY(calc(100% + 260px + ${dr.dy*2.2}px))`;dr.c.style.transform=`scale(${Math.max(.92,1+dr.dy/1200)})`}
+  else dr.c.style.transform=`translateY(${dr.dy/5}px)`;
+});
+const endDrag=()=>{if(!dr)return;const {c,n,dy}=dr;dr=null;
+  [c,n].forEach(x=>{if(!x)return;x.classList.remove("drag");x.style.transform="";x.style.opacity=""});
+  if(dy>80)older();else if(dy<-80)newer()};
+$("#stack").addEventListener("pointerup",endDrag);$("#stack").addEventListener("pointercancel",endDrag);
+$("#pd").onclick=e=>{const b=e.target.closest("[data-o]");if(b)go(+b.dataset.o)};
+$("#home").onclick=()=>go(0);
+
+/* ---------- copiar, menu (tema e salvos) ---------- */
+const toast=m=>{const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1600)};
+function copy(t){const v=V(t),s=`${v[0]}: ${v[3]}`;
+  const plain=()=>{const x=document.createElement("textarea");x.value=s;x.style.cssText="position:fixed;opacity:0";document.body.append(x);x.select();const ok=document.execCommand("copy");x.remove();return ok};
+  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast(tr("Definição copiada","Definition copied")),()=>toast(plain()?tr("Definição copiada","Definition copied"):tr("Não foi possível copiar","Couldn't copy")))}
+function renderThemes(){$("#wtxt").textContent=tr("Todo dia às ","Every day at ")+(ls.time||"08:00");paintPausa()}
+/* ---------- desativar: pausar o mascote ou desinstalar ---------- */
+let pausado=false;
+function paintPausa(){$("#ptxt").textContent=pausado?(CEL?tr("Pausado: sem aviso no horário","Paused: no alert at the set time"):tr("Pausado: não aparece mais","Paused: won't show up")):(CEL?tr("Avisa todo dia às ","Alerts every day at "):tr("Aparece todo dia às ","Shows up every day at "))+(ls.time||"08:00");$("#pausa").textContent=pausado?tr("Reativar","Resume"):tr("Pausar","Pause")}
+async function setPausa(on){if(!G||!G.desativar)return;const r=await G.desativar(on?"pausar":"reativar");pausado=!!on;paintPausa();toast(on?(CEL?tr("Aviso pausado. O termo continua aqui no app","Alert paused. The term is still here in the app"):tr("Chief pausado. O termo continua aqui no app","Chief paused. The term is still here in the app")):tr("O Chief volta amanhã no horário","Chief is back tomorrow at your time"))}
+function abrirAdeus(){closeSaved();$("#adeus").dataset.passo="1";
+  const d=Object.keys(ls.got).length,sv=ls.saved.length;
+  const perda=[d?(d===1?tr("1 dia cumprido","1 day done"):d+tr(" dias cumpridos"," days done")):"",sv?(sv===1?tr("1 termo salvo","1 saved term"):sv+tr(" termos salvos"," saved terms")):""].filter(Boolean).join(tr(" e "," and "));
+  $("#ad-perda").textContent=tr("O app sai do computador e apaga ","The app leaves your computer and erases ")+(perda||tr("o seu horário e o seu histórico","your time and your history"))+tr(". Isso não dá para desfazer.",". This can't be undone.");
+  $("#ad-pausa").textContent=pausado?tr("Manter pausado","Keep paused"):tr("Pausar o Chief","Pause Chief");
+  $("#adeus").classList.add("open");$("#ad-pausa").focus()}
+const fecharAdeus=()=>$("#adeus").classList.remove("open");
+$("#pausa").onclick=()=>setPausa(!pausado);
+$("#desat").onclick=abrirAdeus;
+$("#ad-fica").onclick=fecharAdeus;
+$("#ad-pausa").onclick=async()=>{if(!pausado)await setPausa(true);fecharAdeus()};
+$("#ad-desinst").onclick=()=>{$("#adeus").dataset.passo="2";$("#ad-sim").focus()};
+$("#ad-volta").onclick=()=>{$("#adeus").dataset.passo="1"};
+$("#ad-sim").onclick=async()=>{
+  if(!G||!G.desativar)return;
+  $("#ad-sim").disabled=true;
+  const r=await G.desativar("desinstalar");
+  $("#ad-sim").disabled=false;
+  if(!r||!r.ok){toast(r&&r.erro?r.erro:tr("Não foi possível desinstalar","Couldn't uninstall"));return}
+  if(r.teste){$("#ad-fim").textContent=tr("Modo de teste (rodando da pasta do projeto): nada foi apagado. No app instalado ele fecharia e se desinstalaria aqui.","Test mode (running from the project folder): nothing was erased. The installed app would close and uninstall here.");}
+  else{try{localStorage.clear()}catch(e){}}
+  $("#adeus").dataset.passo="3"};
+$("#adeus").onclick=e=>{if(e.target.id==="adeus"&&$("#adeus").dataset.passo!=="3")fecharAdeus()};
+if(G&&G.desativar)G.desativar("estado").then(r=>{pausado=!!(r&&r.pausado);paintPausa()});
+if(G&&G.onTelaAdeus)G.onTelaAdeus(abrirAdeus);
+function openSaved(focusList){
+  renderThemes();
+  const L=$("#items");L.textContent="";
+  const items=ls.saved.map(n=>T.find(t=>t[0]===n)).filter(Boolean);
+  $("#sl").textContent=items.length?tr("Salvos · ","Saved · ")+items.length:tr("Salvos","Saved");
+  if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=tr("Nenhum termo salvo ainda. Toque no marcador do cartão para guardar um termo aqui.","No saved terms yet. Tap the bookmark on a card to keep a term here.");L.append(e)}
+  for(const t of items){const d=document.createElement("div");d.className="item";const b=document.createElement("b"),p1=document.createElement("p"),p2=document.createElement("p");
+    const v=V(t);b.textContent=v[0];p1.textContent=v[3];p2.textContent=v[4];d.append(b,p1,p2);L.append(d)}
+  $("#veil").classList.add("open");$("#close").focus();
+  if(focusList===true)requestAnimationFrame(()=>$("#sl").scrollIntoView({block:"start"}))}
+const closeSaved=()=>{$("#veil").classList.remove("open")};
+$("#lgb").onclick=()=>{ls.lang=EN?"pt":"en";save();setLang(ls.lang);const o=off;buildStack();setDay(o,false);openSaved();if(G&&G.tray)tray()};
+$("#menu").onclick=()=>openSaved();$("#list").onclick=()=>openSaved(true);$("#close").onclick=closeSaved;
+$("#veil").onclick=e=>{if(e.target.id==="veil")closeSaved()};
+document.addEventListener("keydown",e=>{
+  if($("#adeus").classList.contains("open")){if(e.key==="Escape"&&$("#adeus").dataset.passo!=="3")fecharAdeus();return}
+  if($("#setup").classList.contains("open")){if(e.key==="Escape"&&!firstRun())$("#setup").classList.remove("open");return}
+  if($("#veil").classList.contains("open")){if(e.key==="Escape")closeSaved();return}
+  if(e.key==="Escape"&&G){collapse();return}
+  if(e.key==="ArrowDown"){e.preventDefault();older()}if(e.key==="ArrowUp"){e.preventDefault();newer()}});
+
+buildStack();
+blurIn(0);
+
+/* ---------- horário do termo: escolhido na primeira entrada, trocado no menu ---------- */
+let tPick=480;
+function paintClock(){$("#tval").textContent=fmt(tPick);
+  $("#presets").innerHTML=[420,480,720,1080,1260].map(m=>`<button data-m="${m}" aria-pressed="${m===tPick}">${fmt(m)}</button>`).join("")}
+function openSetup(){tPick=mins();paintClock();$("#tok").textContent=ls.time?tr("Salvar","Save"):tr("Começar","Start");closeSaved();$("#setup").classList.add("open")}
+const firstRun=()=>!ls.time;
+$("#tminus").onclick=()=>{tPick=(tPick+1440-15)%1440;paintClock()};
+$("#tplus").onclick=()=>{tPick=(tPick+15)%1440;paintClock()};
+$("#presets").onclick=e=>{const b=e.target.closest("[data-m]");if(b){tPick=+b.dataset.m;paintClock()}};
+$("#tok").onclick=()=>{const was=!!ls.time;ls.time=fmt(tPick);ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay());save();$("#setup").classList.remove("open");
+  buildStack();blurIn(0);if(G)tray();toast(was?tr("Novo horário: ","New time: ")+ls.time:tr("Pronto. Amanhã às "+ls.time+" tem termo novo","Done. New term tomorrow at "+ls.time))};
+$("#setup").onclick=e=>{if(e.target.id==="setup"&&!firstRun())$("#setup").classList.remove("open")};
+$("#when").onclick=openSetup;
+if(firstRun())openSetup();
+
+/* ---------- app instalado: no horário o círculo surge; clicou, o app nasce dele ---------- */
+const app=$("#app");
+let closing=false;
+function collapse(){
+  if(!G||closing||app.classList.contains("closed"))return;
+  closing=true;closeSaved();app.classList.remove("open");app.classList.add("closed");
+  setTimeout(()=>{closing=false;G.hide()},380);
+}
+// o ícone da bandeja é o Chief (arquivos em app/img/bandeja*); daqui só vai o texto
+const tray=()=>{G.tray(null,null,tr("Hoje: ","Today: ")+V(termOf(0))[0]);if(G.agendar)G.agendar(proximos(30))};
+/* celular: os próximos horários e o termo de cada um, para os avisos do aparelho (sem servidor).
+   O próximo horário sempre traz o termo de amanhã na conta do termDay (termOf(1)), e assim por diante. */
+function proximos(n){const [h,m]=(ls.time||"08:00").split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);
+  return Array.from({length:n},(_,k)=>{const q=new Date(d);q.setDate(d.getDate()+k);return {quando:q.getTime(),termo:V(termOf(k+1))[0]}})}
+if(G){
+  app.classList.remove("open");app.classList.add("closed","notr");
+  G.onReveal(o=>{
+    closing=false;closeSaved();
+    app.style.setProperty("--ox",o.x+"px");app.style.setProperty("--oy",o.y+"px");
+    app.classList.add("notr","closed");app.classList.remove("open");void app.offsetWidth;app.classList.remove("notr");
+    document.querySelectorAll(".card").forEach(c=>c.classList.add("drag"));setDay(0,false);void app.offsetWidth;
+    document.querySelectorAll(".card").forEach(c=>c.classList.remove("drag"));
+    ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay());save();enviarHumor();
+    G.ready();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{app.classList.remove("closed");app.classList.add("open");blurIn(0,140)}));
+  });
+  G.onCollapse(collapse);
+  /* chegou o horário e o termo de hoje ainda não foi visto: chama o círculo */
+  let called="";
+  const check=()=>{
+    if(todayKey!==keyOf(termDay())){buildStack();tray()}
+    const k=keyOf(termDay());
+    if(ls.time&&ls.seen!==k&&called!==k){called=k;G.call()}
+  };
+  if(firstRun())G.show();
+  tray();check();setInterval(check,30000);
+}
+}
+</script>
+</body>
+</html>

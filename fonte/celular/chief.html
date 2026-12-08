@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chief</title>
+<style>
+/* o Chief dentro do app do celular: o mesmo motor 3D do mascote do desktop (app/bubble.html),
+   num quadro transparente por cima da tela. A ponte (ponte.js) faz o papel do main.js. */
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{display:block;width:100%;height:100%;touch-action:none;opacity:0}
+</style>
+<script>
+(() => {
+  const ouvintes = {};
+  const on = (n) => (cb) => { (ouvintes[n] = ouvintes[n] || []).push(cb); };
+  window.chiefEvento = (n, v) => (ouvintes[n] || []).forEach((f) => f(v));
+  const sobe = (n, v) => { try { parent.chiefPonte && parent.chiefPonte.daCrianca(n, v); } catch (e) {} };
+  window.glos = {
+    platform: "celular",
+    bdown: () => sobe("bdown"), bup: () => sobe("bup"), bmenu: () => {}, bignore: () => {},
+    abrir: () => sobe("abrir"), fim: () => sobe("fim"),
+    onArrive: on("arrive"), onLeave: on("leave"), onCalm: on("calm"), onOk: on("ok"), onEstudar: on("estudar"),
+    onVoltar: on("voltar"), onTriste: on("triste"), onAdeus: on("adeus"), onHumor: on("humor"),
+    onCursor: on("cursor"), onBadge: on("badge"), onTheme: on("theme"),
+  };
+})();
+</script>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<script src="mascote/modelo.js"></script>
+<script src="mascote/mascote.js"></script>
+<script>
+// avisa a página só depois que o boneco montou (window.mascote nasce no fim do montar): um
+// "arrive" antes disso era desfeito pela pose inicial
+const avisa = setInterval(() => { if (!window.mascote) return; clearInterval(avisa); try { parent.chiefPonte && parent.chiefPonte.pronto(); } catch (e) {} }, 50);
+</script>
+</body>
+</html>

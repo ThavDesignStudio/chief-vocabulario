@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chief · Vocabulário de negócios</title>
+<style>
+/* VOICE  calmo e futurista, de olhar e fechar
+   IDEA   um baralho de dias: hoje na frente, colorido; os anteriores atrás, em preto e branco
+   PICTURE cartão em superelipse com degradê do tema; ao jogar para baixo ele desce por baixo do vidro e revela o dia anterior
+   COLOUR and TYPE  preto + um tema de cor; Inter 300–500, tracking apertado
+   LAYOUT topo de vidro, pilha de cartões, pontos, widgets Cumpridos e Salvos */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/inter-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:block;src:url(fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+:root{--mute:#8e8e93;--R:30px;--peek:34px;
+  --c1:#3b4361;--c2:#4b5170;--c3:#77718c;--c4:#c8876a;--c5:#ee7a42;--glow:255,112,48;--sh:28,12,8;--w1:163,80,154;--w2:201,120,122}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+html.el,html.el body{background:transparent}
+body{color:#fff;font:16px/1.5 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- vidro líquido: transparente, desfoque forte, aro de luz; sem cinza ---------- */
+.lg{position:relative;isolation:isolate;background:rgba(255,255,255,.025);
+  -webkit-backdrop-filter:blur(22px) saturate(200%);backdrop-filter:blur(22px) saturate(200%);
+  box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05))}
+/* aro de 1px que acompanha a curva: mais claro em cima à esquerda e embaixo à direita */
+.lg:not(.sq)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+  background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.white{background:radial-gradient(circle at 40% 30%,#fff 0%,#f1f1f4 50%,#d6d6dd 100%);color:#17171c;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 -2px 4px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+/* superelipse: a forma é desenhada por script (clip-path) e o aro por um svg com o mesmo traçado */
+.sq{position:relative}
+.rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+
+/* ---------- moldura ---------- */
+#app{position:fixed;inset:0;overflow:hidden;background:#000;
+  transition:clip-path .64s cubic-bezier(.2,.85,.2,1),transform .64s cubic-bezier(.2,.85,.2,1),opacity .28s ease}
+html.el #app{border-radius:var(--R);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+#app.closed{clip-path:circle(0 at var(--ox) var(--oy));transform:scale(.9);transform-origin:var(--ox) var(--oy);opacity:0;
+  transition-duration:.36s,.36s,.3s;transition-timing-function:cubic-bezier(.4,0,.7,.3)}
+#app.open{clip-path:circle(160% at var(--ox) var(--oy));transform-origin:var(--ox) var(--oy)}
+#app.notr{transition:none}
+.col{max-width:420px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative}
+
+.top{flex:none;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:20}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:opacity .2s,transform .2s}
+.rb:active{transform:scale(.94)}
+.rb:disabled{opacity:.3;cursor:default;transform:none}
+.day{text-align:center;font-size:16px;font-weight:500;line-height:1.2;letter-spacing:-.03em}
+.day small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:-.01em}
+.badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:#111;font-size:11px;font-weight:600;letter-spacing:0;display:grid;place-items:center;z-index:4}
+.badge:empty{display:none}
+
+/* ---------- pilha de cartões ---------- */
+.stage{flex:1;position:relative;min-height:0;touch-action:none}
+.card{position:absolute;left:18px;right:18px;top:var(--peek);bottom:12px;max-height:520px;margin:auto 0;
+  padding:24px 24px 20px;display:flex;flex-direction:column;transform-origin:50% 0;cursor:grab;
+  background:
+    radial-gradient(46% 7% at 50% 97%,rgba(var(--sh),.9),rgba(var(--sh),0) 100%),
+    radial-gradient(84% 20% at 50% 100%,rgba(var(--glow),.95),rgba(var(--glow),0) 100%),
+    linear-gradient(180deg,var(--c1) 0%,var(--c2) 40%,var(--c3) 62%,var(--c4) 84%,var(--c5) 100%);
+  transition:transform .62s cubic-bezier(.22,.9,.24,1),filter .62s ease,opacity .45s ease;will-change:transform}
+.card.drag{transition:none;cursor:grabbing}
+/* posição na pilha: 0 = na frente; 1 e 2 = dias anteriores atrás, em preto e branco; -1 = jogado para baixo */
+.card[data-d="0"]{z-index:10;transform:none}
+.card[data-d="1"]{z-index:9;transform:translateY(calc(var(--peek) * -.62)) scale(.92);filter:grayscale(1) brightness(.5) contrast(1.1)}
+.card[data-d="2"]{z-index:8;transform:translateY(calc(var(--peek) * -1)) scale(.84);filter:grayscale(1) brightness(.3) contrast(1.1)}
+.card[data-d="3"]{z-index:7;transform:translateY(calc(var(--peek) * -1)) scale(.78);filter:grayscale(1) brightness(.2);opacity:0}
+.card[data-d="-1"]{z-index:11;transform:translateY(calc(100% + 260px)) scale(.94);opacity:0;transition:transform .62s cubic-bezier(.5,0,.3,1),opacity .2s ease .42s}
+.card:not([data-d="0"]) .bar,.card:not([data-d="0"]) .txt{pointer-events:none}
+.ctop{display:flex;align-items:center;gap:10px}
+.chip{height:30px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:13px;font-weight:500}
+.cnt{margin-left:auto;font-size:13px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+h1{margin:18px 0 0;font-weight:500;font-size:40px;line-height:1.02;letter-spacing:-.058em;text-wrap:balance;overflow-wrap:anywhere}
+h1.s{font-size:32px;letter-spacing:-.052em}
+.sub{font-size:13px;color:rgba(255,255,255,.62);margin-top:6px;line-height:1.35;letter-spacing:-.012em}
+.dots{height:6px;margin:14px 0 12px;background:radial-gradient(circle,rgba(255,255,255,.45) 1px,transparent 1.5px) 0 50%/6px 6px repeat-x;flex:none}
+.txt{flex:1;min-height:0;overflow:hidden}
+.txt b{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);letter-spacing:-.01em}
+.txt p{margin:2px 0 10px;font-size:15px;line-height:1.45;color:rgba(255,255,255,.95);letter-spacing:-.022em}
+/* o texto se ajusta ao espaço real do cartão (ver fit()) */
+.f1 .txt p{font-size:14px;line-height:1.42}
+.f2 .txt p{font-size:13px;line-height:1.4}.f2 h1{font-size:32px;margin-top:14px}.f2 h1.s{font-size:27px}.f2 .dots{margin:10px 0 8px}
+.f3 .sub{display:none}.f3 .txt p{margin-bottom:6px}.f3 .dots{margin:8px 0 6px}
+html[data-mode=light] .f3 .exb{padding-top:9px;padding-bottom:1px}
+.bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 8px;border-radius:999px;margin-top:6px;background:rgba(var(--sh),.16)}
+.bar .rb{width:48px;height:48px}
+.bar .rb:hover{background:rgba(255,255,255,.12)}
+.got{height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15.5px;letter-spacing:-.03em;transition:background .25s,color .25s,transform .2s}
+.got:active{transform:scale(.96)}
+.got[aria-pressed=true]{background:rgba(0,0,0,.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.sv[aria-pressed=true] svg{fill:currentColor}
+.in{animation:in .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;filter:blur(10px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
+
+/* ---------- pé: o cartão que desce passa por baixo deste vidro ---------- */
+.dock{flex:none;height:204px;padding:0 18px 16px;display:flex;flex-direction:column;position:relative;z-index:30}
+.dock::before{content:"";position:absolute;inset:-36px 0 0;z-index:-1;pointer-events:none;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  -webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%);
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 26%,rgba(0,0,0,.78))}
+.pager{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;margin:4px 0 12px}
+.pd{display:flex;gap:6px}
+.pd button{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);transition:width .3s,background .3s;position:relative}
+.pd button::after{content:"";position:absolute;inset:-10px -4px}
+.pd button[aria-current=true]{width:20px;background:#fff}
+.hint{font-size:12px;color:var(--mute);letter-spacing:-.01em;text-align:center;white-space:nowrap}
+.wid{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+.w{padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.w1{background:linear-gradient(180deg,rgba(var(--w1),0) 0%,rgba(var(--w1),.16) 38%,rgba(var(--w1),.72) 100%)}
+.w2{background:linear-gradient(180deg,rgba(var(--w2),0) 0%,rgba(var(--w2),.16) 38%,rgba(var(--w2),.7) 100%)}
+.w h3{margin:0;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.9);letter-spacing:-.02em}
+.num{font-size:38px;font-weight:300;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.week{display:flex;gap:5px}
+.wk{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:0;color:rgba(255,255,255,.7);background:rgba(255,255,255,.1)}
+.wk.done{background:#fff;color:#17171c}
+.wk.today{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9);color:#fff}
+.wk.done.today{color:#17171c}
+.wk.future{opacity:.35}
+.w2 .white{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+
+/* ---------- menu: tema e salvos ---------- */
+.veil{position:fixed;inset:0;z-index:40;display:none;padding:58px 12px 12px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+html.el .veil{border-radius:var(--R)}
+.veil.open{display:block}
+.sheet{max-width:420px;margin:0 auto;max-height:100%;overflow:auto;border-radius:36px;padding:20px 20px 8px;scrollbar-width:none;background:rgba(10,10,12,.55)}
+.sheet::-webkit-scrollbar{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sh h3{margin:0;font-size:22px;font-weight:500;letter-spacing:-.045em}
+.lbl{font-size:12px;font-weight:500;color:rgba(255,255,255,.55);margin:14px 0 10px;letter-spacing:-.01em}
+.item{padding:14px 0;border-top:.5px solid rgba(255,255,255,.18)}
+.item b{font-size:17px;font-weight:500;letter-spacing:-.04em}
+.item p{margin:4px 0 0;font-size:14px;color:rgba(255,255,255,.88);-webkit-user-select:text;user-select:text}
+.item p+p{color:rgba(255,255,255,.6)}
+.empty{padding:6px 0 24px;color:rgba(255,255,255,.65);font-size:14px}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;background:rgba(14,14,16,.6)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- tema Claro: cinza claro, cartão branco, exemplo em bloco preto ---------- */
+html[data-mode=light] body{color:#111}
+html[data-mode=light] #app{background:#eeeeef}
+html.el[data-mode=light] #app{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
+html[data-mode=light] button:focus-visible{outline-color:#111}
+html[data-mode=light] .lg{background:rgba(255,255,255,.72);box-shadow:0 6px 20px rgba(0,0,0,.05)}
+html[data-mode=light] .lg::before{display:none}
+html[data-mode=light] .lg:not(.sq)::after{background:linear-gradient(140deg,#fff,rgba(0,0,0,.05) 40%,rgba(0,0,0,.08))}
+html[data-mode=light] .top .rb{background:#fff}
+html[data-mode=light] .day small,html[data-mode=light] .hint{color:#86868b}
+html[data-mode=light] .badge{background:#111;color:#fff}
+html[data-mode=light] .rim stop{stop-color:#000}
+html[data-mode=light] .rim{opacity:.16}
+html[data-mode=light] .card{background:#fff;color:#111}
+html[data-mode=light] .card[data-d="1"]{filter:brightness(.88)}
+html[data-mode=light] .card[data-d="2"]{filter:brightness(.8)}
+html[data-mode=light] .card[data-d="3"]{filter:brightness(.75)}
+html[data-mode=light] .chip{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .chip::after{display:none}
+html[data-mode=light] .cnt{color:#86868b}
+html[data-mode=light] .sub,html[data-mode=light] .txt b{color:#86868b}
+html[data-mode=light] .dots{background-image:radial-gradient(circle,rgba(0,0,0,.22) 1px,transparent 1.5px)}
+html[data-mode=light] .txt p{color:#1d1d1f}
+html[data-mode=light] .exb{background:#111;border-radius:22px;padding:12px 16px 4px;margin-top:calc(2px + var(--gap,0px))}
+html[data-mode=light] .exb b{color:rgba(255,255,255,.55)}
+html[data-mode=light] .exb p{color:#fff}
+/* um toque de cor: nome e texto em azul-noite, rótulos e o dia em dourado */
+html[data-mode=light] .card h1{color:#00131F}
+html[data-mode=light] .defb p{color:#00131F}
+html[data-mode=light] .defb b,html[data-mode=light] .cnt{color:#b18c54}
+html[data-mode=light] .exb b{color:#b18c54}
+html[data-mode=light] .chip{color:#00131F}
+html[data-mode=light] .bar{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .bar::after{display:none}
+html[data-mode=light] .bar .rb:hover{background:rgba(0,0,0,.06)}
+html[data-mode=light] .got{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .got[aria-pressed=true]{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+html[data-mode=light] .dock::before{background:linear-gradient(rgba(238,238,239,0),rgba(238,238,239,.82) 26%,#eeeeef)}
+html[data-mode=light] .pd button{background:rgba(0,0,0,.16)}
+html[data-mode=light] .pd button[aria-current=true]{background:#111}
+html[data-mode=light] .w1,html[data-mode=light] .w2{background:#fff;box-shadow:none}
+html[data-mode=light] .w h3{color:#1d1d1f}
+html[data-mode=light] .wk{background:#f0f0f2;color:#86868b}
+html[data-mode=light] .wk.done,html[data-mode=light] .wk.done.today{background:#111;color:#fff}
+html[data-mode=light] .wk.today{box-shadow:inset 0 0 0 1.5px #111;color:#111}
+html[data-mode=light] .w2 .white{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .veil{background:rgba(238,238,239,.45)}
+html[data-mode=light] .sheet{background:rgba(255,255,255,.82)}
+html[data-mode=light] .lbl,html[data-mode=light] .item p+p{color:#86868b}
+html[data-mode=light] .item{border-top-color:rgba(0,0,0,.08)}
+html[data-mode=light] .item p,html[data-mode=light] .empty{color:#1d1d1f}
+html[data-mode=light] .toast{background:rgba(255,255,255,.9);color:#111;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+/* ---------- sequência dourada: 3 dias seguidos ou mais com Entendi (o mascote fica feliz) ---------- */
+.nl{display:flex;align-items:center;gap:8px}
+.selo{position:relative;display:none;align-items:center;gap:4px;height:24px;padding:0 10px 0 7px;border-radius:999px;overflow:hidden;
+  font-size:11.5px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5b3d00;
+  background:linear-gradient(135deg,#fff4c9 0%,#f2c94c 38%,#d4a017 64%,#f6da78 100%);
+  box-shadow:0 3px 10px rgba(196,140,20,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+.selo svg{width:13px;height:13px;fill:currentColor;flex:none}
+.selo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.8) 48%,transparent 66%);
+  transform:translateX(-130%);animation:reluz 3.4s ease-in-out infinite}
+@keyframes reluz{0%,58%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+html.ouro .selo{display:inline-flex}
+html.ouro .wk.done,html.ouro .wk.done.today{background:linear-gradient(135deg,#f6da78,#d4a017 55%,#b8860b);color:#fff;box-shadow:0 2px 6px rgba(196,140,20,.35)}
+html.ouro #gn{background:linear-gradient(180deg,#e8b730,#a87a06);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){.selo::after{animation:none}}
+/* ---------- horário do termo ---------- */
+.setup .sheet{padding:26px 22px 20px}
+.setup h3{margin:0;font-size:24px;font-weight:500;letter-spacing:-.05em;line-height:1.15}
+.setup .lead{margin:8px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.66)}
+.clock{display:flex;align-items:center;justify-content:space-between;margin:26px 0 18px}
+.clock output{font-size:64px;font-weight:300;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.step{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:300}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:22px}
+.presets button{height:34px;border-radius:999px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.presets button[aria-pressed=true]{background:#fff;color:#111;box-shadow:none}
+.primary{width:100%;height:50px;border-radius:999px;font-weight:500;font-size:15.5px;letter-spacing:-.03em}
+.when{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.when span{font-size:15px;letter-spacing:-.03em}
+.pill{height:34px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:500}
+html[data-mode=light] .setup .lead{color:#6e6e73}
+html[data-mode=light] .presets button{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .presets button[aria-pressed=true]{background:#111;color:#fff}
+html[data-mode=light] .primary.white{background:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+html[data-mode=light] .step,html[data-mode=light] .pill{background:#f2f2f3;box-shadow:none}
+html[data-mode=light] .step::after,html[data-mode=light] .pill::after{display:none}
+/* ---------- desativar / desinstalar ---------- */
+.so-app{display:none}
+html.el .so-app{display:block;padding-bottom:16px}
+.desat{width:100%;height:44px;margin-top:12px;border-radius:999px;font-size:14px;font-weight:500;color:#c4262e;background:rgba(196,38,46,.07)}
+.adeus .sheet{padding:22px 22px 18px;text-align:center}
+.adeus .masc{width:118px;height:auto;display:block;margin:2px auto 8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+.adeus h3{margin:0;font-size:22px;font-weight:500;letter-spacing:-.05em;line-height:1.15}
+.adeus .lead{margin:8px 0 18px;font-size:14px;line-height:1.45;color:#6e6e73}
+.passo-a{display:none}
+.adeus[data-passo="1"] [data-passo="1"],.adeus[data-passo="2"] [data-passo="2"],.adeus[data-passo="3"] [data-passo="3"]{display:block}
+.perigo{width:100%;height:46px;margin-top:8px;border-radius:999px;font-size:15px;font-weight:500;color:#c4262e;background:#f2f2f3}
+.primary.cheio{background:#c4262e;color:#fff;box-shadow:0 6px 16px rgba(196,38,46,.28)}
+.link{display:block;margin:10px auto 0;padding:8px 14px;font-size:14px;color:#6e6e73;background:none}
+.adeus[data-passo="3"] .masc{animation:afunda 2.4s ease-in .3s forwards}
+@keyframes afunda{to{transform:translateY(30px);opacity:0}}
+/* telas baixas (notebook 1366x768): a parte de baixo fica mais compacta para o card caber */
+@media(max-height:760px){
+  .top{height:60px}
+  .dock{height:150px;padding-bottom:12px}
+  .pager{margin:2px 0 8px}
+  .w{padding:10px 12px}
+  .num{font-size:30px}
+  .wk{width:20px;height:20px;font-size:9px}
+  .w2 .white{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){.in{animation:none}.card{transition:opacity .2s}#app{transition:opacity .2s}#app.closed{transform:none;clip-path:none}}
+/* telas bem baixas (celular pequeno, como o iPhone SE): topo, pé e card mais compactos */
+@media(max-height:700px){
+  .top{height:52px}
+  .dock{height:146px;padding-bottom:10px}
+  .pager{margin:0 0 6px}
+  .card{padding:20px 20px 16px}
+  .bar{height:56px}.bar .rb,.got{height:44px}.bar .rb{width:44px}
+  .w{padding:8px 12px}
+  .num{font-size:26px}
+}
+/* ---------- celular (app Android/iPhone, gerado com html.cel por fonte/gerar.js) ----------
+   a tela respeita o entalhe e a barra de gestos; o fundo é o do tema, sem preto nas bordas */
+html.cel,html.cel body{background:#eeeeef}
+html.cel .col{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+html.cel .veil{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+html.cel .toast{top:calc(84px + env(safe-area-inset-top))}
+html.cel .so-app{display:block;padding-bottom:16px}
+html.cel #desat{display:none}
+</style>
+</head>
+<body>
+<div id="app" class="open">
+ <div class="col">
+  <div class="top">
+    <button class="rb lg" id="menu" aria-label="Menu: horário e termos salvos"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="badge" id="nb"></span></button>
+    <div class="day" id="dd">Hoje</div>
+    <button class="rb lg" id="home" aria-label="Voltar para hoje"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+
+  <div class="stage" id="stack"></div>
+
+  <div class="dock">
+    <div class="pager">
+      <div class="pd" id="pd" aria-label="Dias"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="wid">
+      <section class="w w1 lg sq" data-sq=".44">
+        <h3>Dias cumpridos</h3>
+        <div class="nl"><div class="num" id="gn">0</div>
+          <span class="selo" id="selo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span></span></span></div>
+        <div class="week" id="week" aria-label="Semana"></div>
+      </section>
+      <section class="w w2 lg sq" data-sq=".44">
+        <h3>Salvos</h3>
+        <div class="num" id="sn">0</div>
+        <button class="white" id="list" aria-label="Ver termos salvos"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </section>
+    </div>
+  </div>
+ </div>
+</div>
+
+<div class="veil" id="veil">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="st">
+    <div class="sh"><h3 id="st">Menu</h3><button class="rb lg" id="close" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lbl">Horário</div>
+    <div class="when"><span id="wtxt">Todo dia às 08:00</span><button class="pill lg" id="when">Alterar</button></div>
+    <div class="lbl" id="lgl">Idioma</div>
+    <div class="when"><span id="lgt">Português</span><button class="pill lg" id="lgb">English</button></div>
+    <div class="lbl" id="sl">Salvos</div>
+    <div id="items"></div>
+    <div class="so-app">
+      <div class="lbl">Chief</div>
+      <div class="when"><span id="ptxt">Aparece todo dia no horário</span><button class="pill lg" id="pausa">Pausar</button></div>
+      <button class="desat" id="desat">Desativar ou desinstalar</button>
+    </div>
+  </div>
+</div>
+<div class="veil adeus" id="adeus">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="adt">
+    <img class="masc" src="img/mascote-triste.png" alt="">
+    <div class="passo-a" data-passo="1">
+      <h3 id="adt">Vai deixar o Chief?</h3>
+      <p class="lead">Se precisar de um tempo, dá para só pausar: o Chief para de aparecer e o seu progresso fica guardado.</p>
+      <button class="primary white" id="ad-pausa">Pausar o Chief</button>
+      <button class="perigo" id="ad-desinst">Desinstalar</button>
+      <button class="link" id="ad-fica">Cancelar</button>
+    </div>
+    <div class="passo-a" data-passo="2">
+      <h3>Desinstalar mesmo?</h3>
+      <p class="lead" id="ad-perda">O app sai do computador e apaga o seu progresso. Isso não dá para desfazer.</p>
+      <button class="primary cheio" id="ad-sim">Desinstalar</button>
+      <button class="link" id="ad-volta">Voltar</button>
+    </div>
+    <div class="passo-a" data-passo="3">
+      <h3>Até logo</h3>
+      <p class="lead" id="ad-fim">O Chief agradece por aprender com ele. O app vai fechar e se desinstalar.</p>
+    </div>
+  </div>
+</div>
+<div class="veil setup" id="setup">
+  <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="sut">
+    <h3 id="sut">Que horas é o seu termo?</h3>
+    <p class="lead">Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.</p>
+    <div class="clock">
+      <button class="step lg" id="tminus" aria-label="15 minutos antes">−</button>
+      <output id="tval">08:00</output>
+      <button class="step lg" id="tplus" aria-label="15 minutos depois">+</button>
+    </div>
+    <div class="presets" id="presets"></div>
+    <button class="primary white" id="tok">Começar</button>
+  </div>
+</div>
+<div class="toast lg" id="toast"></div>
+
+<script>
+{
+const CAT={fin:"Finanças",mkt:"Marketing",ven:"Vendas",est:"Estratégia",ges:"Gestão",sta:"Startups",dad:"Métricas",tec:"Tecnologia"};
+const T=[
+["EBITDA","Earnings Before Interest, Taxes, Depreciation and Amortization","fin","Lucro antes de juros, impostos, depreciação e amortização. Mostra quanto a operação gera sozinha, sem o efeito de dívidas e da contabilidade.","Com EBITDA de R$ 120 mil no ano, o estúdio mostra que a operação se paga mesmo com o financiamento do equipamento."],
+["Fluxo de caixa","","fin","Registro do dinheiro que entra e sai num período. Diferente do lucro: uma empresa lucrativa pode quebrar se o dinheiro chega depois que as contas vencem.","O projeto fecha em março, mas o cliente paga em 60 dias; o fluxo de caixa de abril vai ficar apertado."],
+["Capital de giro","","fin","Dinheiro que a empresa precisa ter parado para pagar custos enquanto espera receber dos clientes.","Prazos longos de recebimento aumentam a necessidade de capital de giro."],
+["Margem bruta","","fin","Receita menos o custo direto do que foi vendido, em porcentagem da receita. Mostra quanto cada venda deixa antes das despesas fixas.","Vendemos por R$ 10 mil e o freelancer custou R$ 4 mil: margem bruta de 60%."],
+["Margem líquida","","fin","Quanto sobra de lucro depois de todos os custos, despesas e impostos, em porcentagem da receita.","Faturamos R$ 50 mil e sobraram R$ 7,5 mil: margem líquida de 15%."],
+["ROI","Return on Investment","fin","Retorno sobre o investimento: quanto um gasto trouxe de volta em relação ao que custou. Cálculo: (ganho − custo) ÷ custo.","Investimos R$ 2 mil num curso que gerou R$ 8 mil em projetos: ROI de 300%."],
+["Break-even","Ponto de equilíbrio","fin","Momento em que a receita cobre exatamente os custos: nem lucro, nem prejuízo. Tudo que vende acima disso é lucro.","Com custos fixos de R$ 15 mil, o break-even chega no terceiro cliente do mês."],
+["DRE","Demonstração do Resultado do Exercício","fin","Relatório contábil que mostra, de cima para baixo, receitas, custos, despesas e o lucro ou prejuízo de um período.","A contadora mandou a DRE do semestre: a receita subiu, mas as despesas com software também."],
+["Balanço patrimonial","","fin","Fotografia da empresa numa data: o que ela tem (ativos), o que deve (passivos) e o que pertence aos sócios (patrimônio líquido).","O banco pediu o balanço patrimonial para liberar a linha de crédito."],
+["Custo fixo","","fin","Custo que não muda com o volume de vendas, como aluguel, salários e assinaturas.","Mesmo num mês sem projetos, os custos fixos de R$ 9 mil continuam."],
+["Custo variável","","fin","Custo que cresce ou diminui junto com o volume vendido, como matéria-prima, comissões e frete.","Cada vídeo a mais exige mais horas de edição terceirizada: custo variável."],
+["Pró-labore","","fin","Remuneração mensal do sócio pelo trabalho que exerce na empresa. É diferente da distribuição de lucros e tem encargos próprios.","Defini um pró-labore fixo para separar meu salário do caixa da empresa."],
+["Valuation","","fin","Estimativa de quanto uma empresa vale, feita por métodos como fluxo de caixa descontado ou comparação com empresas parecidas.","O investidor propôs um valuation de R$ 5 milhões antes do aporte."],
+["Faturamento","","fin","Total vendido num período, antes de descontar custos e impostos. Mede tamanho, não saúde.","Faturar R$ 1 milhão com margem negativa é crescer no prejuízo."],
+["Receita recorrente","","fin","Receita que se repete de forma previsível, como assinaturas, mensalidades e contratos de fee mensal.","Os três clientes de social media formam a receita recorrente do estúdio."],
+["CAPEX","Capital Expenditure","fin","Investimento em bens que duram anos, como equipamentos, reformas e imóveis.","A câmera nova e as lentes entram como CAPEX deste ano."],
+["OPEX","Operational Expenditure","fin","Despesas do dia a dia para manter a operação funcionando, como contas, salários e softwares.","Trocar a compra de servidores por nuvem transforma CAPEX em OPEX."],
+["Payback","","fin","Tempo que um investimento leva para se pagar com o que gera.","O equipamento de R$ 12 mil gera R$ 2 mil por mês: payback de 6 meses."],
+["Inadimplência","","fin","Valores que os clientes deveriam ter pago e não pagaram no prazo, geralmente medidos em porcentagem do total a receber.","Com inadimplência de 8%, passamos a cobrar 50% de entrada."],
+["Markup","","fin","Índice multiplicado pelo custo para chegar ao preço de venda, cobrindo despesas, impostos e lucro.","Custo de R$ 1.000 com markup de 2,5 vira preço de R$ 2.500."],
+["Fluxo de caixa descontado","Discounted Cash Flow","fin","Método de valuation que estima o caixa futuro da empresa e o traz a valor de hoje, descontando o risco e o tempo.","Pelo fluxo de caixa descontado, os próximos 5 anos valem R$ 3 milhões hoje."],
+["Juros compostos","","fin","Juros calculados sobre o valor inicial mais os juros já acumulados. Faz investimentos e dívidas crescerem cada vez mais rápido.","Uma dívida de cartão a 12% ao mês quase quadruplica em um ano por causa dos juros compostos."],
+
+["Branding","","mkt","Gestão de tudo que forma a percepção de uma marca: identidade visual, tom de voz, experiência e promessa.","O rebranding não foi só um logo novo: mudou o jeito de falar com o cliente."],
+["Posicionamento","","mkt","Lugar que a marca quer ocupar na cabeça do cliente em comparação com os concorrentes.","Nosso posicionamento: o estúdio de design para igrejas que querem parecer marcas premium."],
+["Persona","","mkt","Perfil semifictício do cliente ideal, com objetivos, dores e hábitos, usado para orientar a comunicação.","A persona Ana, 34 anos, dona de clínica, não tem tempo para aprovar dez versões de arte."],
+["CTA","Call to Action","mkt","Chamada que diz ao público qual é o próximo passo: comprar, agendar, baixar, comentar.","Trocamos o CTA de “saiba mais” para “agende sua avaliação” e os cliques dobraram."],
+["Copywriting","","mkt","Escrita persuasiva feita para levar o leitor a uma ação, como comprar ou se cadastrar.","O copywriting da página trocou características do produto por resultados para o cliente."],
+["Inbound marketing","","mkt","Estratégia de atrair clientes com conteúdo útil, em vez de ir atrás deles com abordagens diretas.","Os carrosséis educativos trazem clientes pelo inbound, sem prospecção ativa."],
+["Lead","","mkt","Pessoa ou empresa que demonstrou interesse e deixou um contato, como e-mail ou telefone.","O e-book gerou 300 leads em uma semana."],
+["MQL","Marketing Qualified Lead","mkt","Lead que, pelo comportamento e perfil, tem chance real de compra e está pronto para receber uma abordagem comercial.","Quem baixou a tabela de preços e abriu três e-mails vira MQL."],
+["Funil de vendas","","mkt","Etapas que o cliente percorre, da descoberta à compra. Em cada etapa, parte das pessoas sai.","No topo do funil temos 10 mil visitas; no fundo, 30 contratos."],
+["Tráfego pago","","mkt","Visitas compradas por meio de anúncios em plataformas como Meta, Google e TikTok.","Colocamos R$ 1.500 em tráfego pago para lançar a coleção."],
+["Tráfego orgânico","","mkt","Visitas que chegam sem anúncio, por busca, redes sociais ou indicação.","Depois do conteúdo no blog, o tráfego orgânico passou a trazer metade dos leads."],
+["SEO","Search Engine Optimization","mkt","Conjunto de práticas para uma página aparecer melhor nos resultados do Google e de outros buscadores.","Com SEO, o artigo sobre identidade visual chegou à primeira página."],
+["Landing page","","mkt","Página com um único objetivo de conversão, sem menus ou distrações.","A landing page do workshop tem só a proposta, os depoimentos e o botão de inscrição."],
+["Remarketing","","mkt","Anúncios mostrados para quem já interagiu com a marca, como visitar o site ou assistir a um vídeo.","Quem abandonou o carrinho recebeu um anúncio de remarketing com frete grátis."],
+["Brand awareness","Reconhecimento de marca","mkt","Quanto o público conhece e lembra da marca. Costuma ser o primeiro objetivo de campanhas de alcance.","A campanha de outdoor era de brand awareness, não de venda direta."],
+["Share of voice","","mkt","Fatia das conversas, buscas ou anúncios de um mercado que pertence à sua marca.","Somos 20% das menções a cafeterias do bairro: esse é nosso share of voice."],
+["UGC","User-Generated Content","mkt","Conteúdo criado espontaneamente por clientes, como fotos, vídeos e avaliações, e usado pela marca.","Os vídeos de clientes usando o produto (UGC) converteram mais que o anúncio produzido."],
+["ROAS","Return on Ad Spend","mkt","Receita gerada para cada real investido em anúncios. Cálculo: receita da campanha ÷ valor gasto.","Gastamos R$ 1 mil e vendemos R$ 4 mil: ROAS de 4."],
+["Público-alvo","","mkt","Grupo de pessoas que a marca quer alcançar, definido por dados como idade, região, renda e interesses.","O público-alvo do curso são designers iniciantes de 18 a 28 anos."],
+
+["ICP","Ideal Customer Profile","ven","Perfil do cliente que mais se beneficia do produto e mais dá retorno. Guia onde a equipe de vendas investe tempo.","Nosso ICP: clínicas com 3 a 10 profissionais que já investem em anúncios."],
+["Pipeline","","ven","Conjunto de oportunidades de venda em andamento, organizadas por etapa.","Temos R$ 80 mil no pipeline, mas só R$ 20 mil em fase de proposta."],
+["Forecast","","ven","Previsão de vendas ou receita para um período, feita a partir do pipeline e do histórico.","O forecast do trimestre aponta R$ 150 mil se metade das propostas fechar."],
+["Follow-up","","ven","Contato de acompanhamento depois de uma reunião ou proposta, para manter a negociação andando.","Mandei o follow-up dois dias depois da apresentação e o cliente fechou."],
+["Upsell","","ven","Vender uma versão maior, melhor ou mais completa do que o cliente já está comprando.","O cliente pediu só o logo e fechou o pacote de identidade completa: upsell."],
+["Cross-sell","","ven","Vender um produto ou serviço complementar ao que o cliente já comprou.","Quem contrata a identidade visual recebe a oferta de templates para redes sociais."],
+["Objeção","","ven","Motivo que o cliente apresenta para não comprar agora, como preço, prazo ou falta de confiança.","A objeção mais comum é “está caro”; respondemos mostrando o retorno do projeto."],
+["Pitch","","ven","Apresentação curta e persuasiva de uma ideia, produto ou empresa.","Em dois minutos de pitch, explicamos o problema, a solução e o resultado esperado."],
+["SDR","Sales Development Representative","ven","Profissional que prospecta e qualifica leads antes de passá-los para quem fecha a venda.","O SDR marca as reuniões; o closer conduz a negociação."],
+["Closer","","ven","Vendedor responsável pela etapa final da negociação, que transforma a oportunidade em contrato.","O closer recebe só leads qualificados e foca em fechar."],
+["CRM","Customer Relationship Management","ven","Sistema que registra clientes, contatos e negociações, mostrando o histórico de cada relação.","Tudo que o cliente disse na reunião fica anotado no CRM."],
+["SQL","Sales Qualified Lead","ven","Lead que o time de vendas confirmou ter necessidade, orçamento e momento para comprar.","Depois da ligação de qualificação, o MQL virou SQL e recebeu proposta."],
+["Ciclo de vendas","","ven","Tempo médio entre o primeiro contato e o fechamento do contrato.","Para empresas grandes, o ciclo de vendas passa de 90 dias."],
+["Rapport","","ven","Conexão e confiança criadas entre vendedor e cliente, que facilitam uma conversa honesta.","Começar pela história da marca criou rapport antes de falar de preço."],
+["Outbound","","ven","Prospecção ativa: a empresa procura o cliente por ligação, e-mail ou mensagem, sem esperar que ele chegue.","Montamos uma lista de 50 restaurantes para uma campanha de outbound."],
+["Proposta de valor","","ven","Frase que explica, de forma clara, que problema você resolve, para quem e por que é melhor que as alternativas.","Nossa proposta de valor: identidade visual pronta em 15 dias, sem rodadas infinitas."],
+["Ticket médio","","ven","Valor médio de cada venda. Cálculo: receita total ÷ número de vendas.","Com 20 projetos e R$ 60 mil faturados, o ticket médio foi de R$ 3 mil."],
+
+["SWOT","Strengths, Weaknesses, Opportunities, Threats","est","Análise das forças e fraquezas internas e das oportunidades e ameaças externas de um negócio.","Na SWOT, a força é o portfólio; a ameaça, ferramentas de IA baratas."],
+["Benchmarking","","est","Estudo de empresas de referência para comparar resultados e adaptar boas práticas.","Fizemos benchmarking de três estúdios internacionais para montar o processo de briefing."],
+["Vantagem competitiva","","est","Aquilo que permite à empresa entregar mais valor ou custar menos que os concorrentes, de forma difícil de copiar.","Nossa vantagem competitiva é atender igrejas com linguagem de marca premium."],
+["Market share","Participação de mercado","est","Porcentagem das vendas de um mercado que pertence a uma empresa.","Com 12% de market share, somos a terceira marca da região."],
+["Nicho","","est","Segmento específico e bem definido de um mercado, com necessidades próprias.","Em vez de atender qualquer empresa, escolhemos o nicho de saúde."],
+["Oceano azul","","est","Mercado novo, sem concorrência direta, criado ao oferecer algo que os concorrentes não oferecem. O oposto é o oceano vermelho, disputado por preço.","O Cirque du Soleil criou um oceano azul ao misturar circo e teatro."],
+["Modelo de negócio","","est","Forma como a empresa cria valor, entrega ao cliente e ganha dinheiro com isso.","Mudamos o modelo de negócio de projeto avulso para assinatura mensal."],
+["Trade-off","","est","Escolha em que ganhar uma coisa exige abrir mão de outra.","Entregar em uma semana tem um trade-off: menos rodadas de ajuste."],
+["Commodity","","est","Produto ou serviço sem diferenciação, em que o cliente escolhe principalmente pelo preço.","Arte avulsa barata virou commodity; estratégia de marca não."],
+["Escalabilidade","","est","Capacidade de aumentar a receita sem que os custos cresçam na mesma proporção.","Um curso gravado é escalável; atendimento individual não."],
+["Moat","Fosso competitivo","est","Barreira que protege a empresa dos concorrentes, como marca forte, patente, rede de usuários ou custo de troca.","A comunidade de alunos é o moat da escola: difícil de copiar."],
+["M&A","Mergers and Acquisitions","est","Fusões e aquisições: compra de uma empresa por outra ou união de duas em uma.","A agência cresceu por M&A, comprando dois estúdios menores."],
+["Go-to-market","","est","Plano de como levar um produto ao mercado: para quem, por qual canal, a que preço e com qual mensagem.","O go-to-market do app começa por igrejas parceiras antes do público geral."],
+["Stakeholder","","est","Toda pessoa ou grupo afetado pelo negócio ou que o afeta: clientes, sócios, equipe, fornecedores, comunidade.","Antes de mudar a marca, ouvimos os stakeholders da igreja, não só o pastor."],
+["Due diligence","","est","Investigação detalhada das finanças, contratos e riscos de uma empresa antes de comprá-la ou investir nela.","Na due diligence, o investidor encontrou um processo trabalhista não declarado."],
+["Barreira de entrada","","est","Obstáculo que dificulta a chegada de novos concorrentes, como alto investimento inicial, licenças ou marca consolidada.","A licença sanitária é uma barreira de entrada para novas clínicas."],
+
+["KPI","Key Performance Indicator","ges","Indicador-chave que mostra se a empresa ou o time está indo na direção do objetivo.","Nosso KPI de atendimento é responder clientes em até 4 horas."],
+["OKR","Objectives and Key Results","ges","Método de metas que une um objetivo inspirador a resultados mensuráveis, geralmente revisados a cada trimestre.","Objetivo: ser referência em design para igrejas. Resultado-chave: 10 novos clientes no trimestre."],
+["Meta SMART","Específica, Mensurável, Atingível, Relevante, Temporal","ges","Meta bem definida, com número, prazo e relevância claros.","“Crescer” não é meta SMART; “fechar 4 contratos recorrentes até março” é."],
+["Backlog","","ges","Lista priorizada de tarefas e ideias que ainda não foram feitas.","O redesign do site está no backlog, atrás das entregas dos clientes."],
+["Sprint","","ges","Ciclo curto e fixo de trabalho, geralmente de 1 a 4 semanas, com entregas definidas no início.","Neste sprint de duas semanas entregamos o app e o manual da marca."],
+["Kanban","","ges","Quadro visual com colunas como a fazer, fazendo e feito, usado para acompanhar o fluxo de trabalho.","Cada post do cliente é um cartão no Kanban até ser aprovado."],
+["Gargalo","","ges","Etapa que limita a velocidade de todo o processo. Melhorar outras etapas não adianta enquanto ele existir.","O gargalo é a aprovação do cliente: as artes ficam prontas e esperam dias."],
+["SLA","Service Level Agreement","ges","Acordo de nível de serviço: prazos e padrões de qualidade combinados com o cliente.","Nosso SLA garante ajustes em até 48 horas úteis."],
+["Onboarding","","ges","Processo de integração de um novo cliente ou funcionário, para que ele comece bem e rápido.","O onboarding do cliente inclui briefing, acesso às pastas e cronograma."],
+["Briefing","","ges","Documento que resume objetivo, público, prazo, referências e entregas de um projeto.","Um briefing claro evita três rodadas de ajuste."],
+["Escopo","","ges","Definição do que está incluído e do que não está incluído num projeto.","Fotografia não faz parte do escopo; entra como orçamento extra."],
+["Scope creep","","ges","Aumento descontrolado do escopo durante o projeto, sem ajuste de prazo nem de preço.","“Só mais uma arte” toda semana é scope creep."],
+["PDCA","Plan, Do, Check, Act","ges","Ciclo de melhoria contínua: planejar, executar, verificar o resultado e agir para corrigir.","Aplicamos PDCA no atendimento: testamos um roteiro, medimos e ajustamos."],
+["Accountability","","ges","Responsabilidade por um resultado, incluindo prestar contas sobre ele, sem transferir a culpa.","Cada projeto tem um responsável com accountability pelo prazo."],
+["Turnover","","ges","Rotatividade: quantas pessoas saem e são substituídas na equipe num período.","Turnover alto custa caro em contratação e treinamento."],
+["One-on-one","Reunião 1:1","ges","Conversa individual e recorrente entre líder e liderado sobre andamento, bloqueios e desenvolvimento.","Os one-on-ones quinzenais revelaram que a editora estava sobrecarregada."],
+["Deadline","","ges","Prazo final para uma entrega.","O deadline da campanha é sexta às 18h."],
+["Feedback","","ges","Retorno sobre um trabalho ou comportamento, com o objetivo de manter o que funciona e corrigir o que não funciona.","Feedback bom é específico: “o título está pequeno no celular”, não “não gostei”."],
+["Delegação","","ges","Transferir uma tarefa e a autoridade para executá-la, mantendo o acompanhamento do resultado.","Delegar a edição dos vídeos liberou 10 horas por semana para vender."],
+
+["MVP","Minimum Viable Product","sta","Versão mais simples de um produto capaz de testar se as pessoas realmente querem a solução.","O MVP do app foi uma planilha com formulário, antes de qualquer código."],
+["Product-market fit","","sta","Momento em que o produto atende tão bem um mercado que a demanda cresce quase sozinha.","Quando clientes começaram a indicar sem pedirmos, sentimos o product-market fit."],
+["Pivotar","","sta","Mudar a direção do negócio, como público, produto ou modelo, a partir do que foi aprendido.","A startup pivotou de app para consumidores para software para empresas."],
+["Bootstrapping","","sta","Crescer com recursos próprios e com o lucro da operação, sem investidores externos.","O estúdio cresceu em bootstrapping: cada equipamento foi pago com projetos."],
+["Seed","Rodada semente","sta","Primeira rodada formal de investimento, usada para validar o produto e buscar tração.","Captamos R$ 2 milhões na seed para contratar o time de produto."],
+["Equity","","sta","Participação societária: a fatia da empresa que pertence a cada sócio ou investidor.","O desenvolvedor aceitou um salário menor em troca de 5% de equity."],
+["Vesting","","sta","Regra em que o sócio ou funcionário recebe sua participação aos poucos, ao longo de um tempo combinado.","Vesting de 4 anos: quem sair no primeiro ano não leva participação."],
+["Cap table","","sta","Tabela que mostra quem é dono de quanto da empresa e como isso muda a cada rodada de investimento.","Depois da seed, a cap table mostra os fundadores com 80%."],
+["Runway","","sta","Quantos meses a empresa sobrevive com o caixa atual, mantendo o ritmo de gastos.","Com R$ 300 mil em caixa e R$ 25 mil de queima mensal, temos 12 meses de runway."],
+["Burn rate","","sta","Velocidade com que a empresa gasta o caixa por mês, quando ainda não lucra.","O burn rate subiu para R$ 40 mil depois das contratações."],
+["SaaS","Software as a Service","sta","Software vendido como assinatura e usado pela internet, sem instalação local.","Figma e Notion são exemplos de SaaS."],
+["Unicórnio","","sta","Startup de capital fechado avaliada em pelo menos 1 bilhão de dólares.","O Nubank virou unicórnio poucos anos depois de lançar o cartão."],
+["Tração","","sta","Evidência concreta de que o negócio cresce, como usuários, receita ou retenção.","Investidores querem ver tração, não só uma boa ideia."],
+["Investidor-anjo","","sta","Pessoa física que investe seu próprio dinheiro em startups bem no início, muitas vezes trazendo experiência e contatos.","Um investidor-anjo do setor entrou com R$ 200 mil e mentoria."],
+["Pitch deck","","sta","Apresentação curta que resume problema, solução, mercado, tração, time e quanto a startup quer captar.","O pitch deck tem 12 slides e termina no pedido de investimento."],
+["TAM, SAM, SOM","Total, Serviceable e Obtainable Market","sta","Três medidas de mercado: o total que existe, a parte que você consegue atender e a parte que é realista conquistar.","TAM: todas as igrejas do Brasil. SAM: as que investem em comunicação. SOM: 300 nos próximos 3 anos."],
+
+["CAC","Customer Acquisition Cost","dad","Custo de aquisição de cliente: quanto se gasta em marketing e vendas para conquistar cada cliente novo.","Gastamos R$ 6 mil no mês e fechamos 4 clientes: CAC de R$ 1.500."],
+["LTV","Lifetime Value","dad","Receita total que um cliente deixa durante todo o tempo de relacionamento com a empresa.","Cliente de R$ 2 mil por mês que fica 18 meses tem LTV de R$ 36 mil."],
+["Churn","","dad","Taxa de cancelamento: porcentagem de clientes ou de receita perdida num período.","Perdemos 2 de 40 assinantes no mês: churn de 5%."],
+["MRR","Monthly Recurring Revenue","dad","Receita recorrente mensal: soma de tudo que entra todo mês por assinaturas e contratos fixos.","Com 12 clientes de fee mensal, o MRR chegou a R$ 30 mil."],
+["ARR","Annual Recurring Revenue","dad","Receita recorrente anual. Em geral, é o MRR multiplicado por 12.","MRR de R$ 30 mil equivale a um ARR de R$ 360 mil."],
+["NPS","Net Promoter Score","dad","Métrica de satisfação baseada na pergunta “de 0 a 10, quanto você nos recomendaria?”. É a porcentagem de promotores menos a de detratores.","Com 70% de promotores e 10% de detratores, o NPS é 60."],
+["Taxa de conversão","","dad","Porcentagem de pessoas que passam de uma etapa para a próxima, como de visitante para lead ou de proposta para contrato.","De 50 propostas, fechamos 15: taxa de conversão de 30%."],
+["Retenção","","dad","Capacidade de manter os clientes ao longo do tempo. É o oposto do churn.","A retenção em 12 meses é de 80%: a cada dez clientes, oito renovam."],
+["Cohort","Coorte","dad","Grupo de clientes que começou no mesmo período, acompanhado ao longo do tempo para comparar comportamento.","A cohort de janeiro cancelou menos que a de março, que veio de promoção."],
+["CTR","Click-Through Rate","dad","Porcentagem de pessoas que viram um anúncio ou link e clicaram nele.","10 mil impressões e 150 cliques: CTR de 1,5%."],
+["CPM","Custo por mil impressões","dad","Quanto custa exibir um anúncio mil vezes. Usado para comparar o custo de alcance entre campanhas.","No Reels, o CPM ficou em R$ 9; no feed, em R$ 14."],
+["CPC","Custo por clique","dad","Quanto se paga, em média, por cada clique num anúncio.","Investimos R$ 300 e recebemos 600 cliques: CPC de R$ 0,50."],
+["CPL","Custo por lead","dad","Quanto se gasta em média para gerar cada lead.","A campanha do e-book teve CPL de R$ 4."],
+["North Star Metric","Métrica norte","dad","A métrica principal que melhor representa o valor entregue ao cliente e guia as decisões do time.","A North Star do app bíblico são os dias de leitura por usuário."],
+["Dashboard","","dad","Painel que reúne os principais indicadores num só lugar, de forma visual e atualizada.","Toda segunda o time abre o dashboard com vendas, leads e churn."],
+["Teste A/B","","dad","Experimento que mostra duas versões a públicos parecidos para descobrir qual gera mais resultado.","No teste A/B, o título com número teve 40% mais cliques."],
+["Benchmark","","dad","Valor de referência do mercado usado para comparar um resultado.","O benchmark de abertura de e-mail no setor é 21%; estamos com 34%."],
+["Engajamento","","dad","Nível de interação do público com um conteúdo: curtidas, comentários, compartilhamentos e salvamentos.","O carrossel educativo teve o dobro de salvamentos: engajamento mais qualificado."],
+["Amortização", "", "fin", "Pagamento aos poucos do valor principal de uma dívida, separado dos juros. Também é o lançamento do custo de um bem intangível ao longo dos anos.", "Das 24 parcelas do financiamento, a primeira amortiza só R$ 300 da dívida: o resto é juro."],
+["Custo de capital", "", "fin", "Retorno mínimo que um investimento precisa dar para valer a pena, considerando quanto custa o dinheiro de credores e sócios.", "Se o empréstimo custa 2% ao mês, um projeto que rende 1,5% ao mês destrói valor."],
+["Dividend yield", "Rendimento de dividendos", "fin", "Quanto uma ação pagou em dividendos nos últimos 12 meses, dividido pelo preço dela. Mostra a renda que o papel gera.", "Ação a R$ 40 que pagou R$ 2,80 no ano: dividend yield de 7%."],
+["Overhead", "", "fin", "Custos indiretos que mantêm a empresa funcionando, mas não estão ligados a um projeto ou produto específico: aluguel, softwares, contabilidade.", "O overhead do estúdio é R$ 9 mil por mês, então cada projeto precisa ajudar a pagar essa conta."],
+["Budget", "Orçamento", "fin", "Quanto dinheiro está reservado para uma área, projeto ou período, e o limite que não deve ser passado.", "O budget de mídia de dezembro é R$ 15 mil; passou disso, só com aprovação."],
+["Permuta", "Barter", "fin", "Troca de produtos ou serviços sem dinheiro no meio. Ainda assim conta como receita e custo para efeito fiscal.", "Fizemos a identidade do restaurante em permuta por seis meses de almoço da equipe."],
+["Private equity", "", "fin", "Fundos que compram participação relevante em empresas já maduras, fora da bolsa, para melhorar a gestão e vender mais caro depois.", "Um fundo de private equity comprou 60% da rede de academias e trocou toda a diretoria."],
+["Venture capital", "Capital de risco", "fin", "Investimento em startups com alto potencial de crescimento, em troca de participação. O fundo aceita que muitas falhem porque poucas dão retorno enorme.", "A startup recebeu R$ 8 milhões de venture capital numa rodada série A."],
+["IPO", "Initial Public Offering", "fin", "Oferta pública inicial: quando uma empresa vende ações na bolsa pela primeira vez e passa a ter capital aberto.", "Depois do IPO, a empresa passou a divulgar resultados a cada trimestre para o mercado."],
+["Sweat equity", "", "fin", "Participação na empresa recebida em troca de trabalho, e não de dinheiro.", "O sócio de tecnologia entrou com 15% em sweat equity: construiu o produto sem salário no primeiro ano."],
+["DFC", "Demonstração do Fluxo de Caixa", "fin", "Relatório contábil que mostra de onde veio e para onde foi o dinheiro no período: operação, investimentos e financiamentos.", "A DFC mostrou que o lucro existia, mas o caixa sumiu comprando equipamentos."],
+["MEI", "Microempreendedor Individual", "fin", "Regime simplificado para quem trabalha por conta própria com faturamento baixo: CNPJ, nota fiscal e imposto mensal fixo.", "Ela começou como MEI e virou ME quando o faturamento passou do limite anual."],
+["ISS", "Imposto Sobre Serviços", "fin", "Imposto municipal cobrado sobre a prestação de serviços. A alíquota varia por cidade e tipo de serviço, em geral entre 2% e 5%.", "Na nota de R$ 10 mil de design, o ISS da cidade foi de R$ 200."],
+["Margem de contribuição", "", "fin", "Quanto sobra de cada venda depois de pagar os custos variáveis dela. É o que ajuda a cobrir os custos fixos e gerar lucro.", "Cada kit vendido a R$ 100 tem R$ 40 de custo variável: margem de contribuição de R$ 60."],
+["AIDA", "Atenção, Interesse, Desejo, Ação", "mkt", "Modelo clássico das etapas que uma mensagem de venda precisa percorrer: chamar a atenção, gerar interesse, criar desejo e levar à ação.", "O anúncio abre com uma pergunta (atenção), mostra o resultado (interesse e desejo) e fecha com o botão (ação)."],
+["Brand persona", "", "mkt", "A personalidade da marca descrita como se fosse uma pessoa: jeito de falar, valores, humor e o que ela nunca diria.", "A brand persona é uma mentora calma e direta: nada de gíria nem de ponto de exclamação."],
+["Rebranding", "", "mkt", "Reformulação da marca: nome, identidade visual, posicionamento ou tudo isso junto, para mudar como ela é percebida.", "Depois do rebranding, a igreja passou a falar com os jovens sem perder o tom acolhedor."],
+["Omnichannel", "", "mkt", "Estratégia em que todos os canais (loja, site, WhatsApp, redes) funcionam integrados, e o cliente continua a conversa de onde parou.", "O cliente começou no Instagram, terminou no WhatsApp e retirou na loja sem repetir nada."],
+["Storytelling", "", "mkt", "Contar uma história para passar uma mensagem: personagem, conflito e transformação prendem mais que uma lista de benefícios.", "Em vez de listar o serviço, o vídeo mostra a cliente antes e depois da nova marca."],
+["Member get member", "", "mkt", "Programa de indicação: o cliente atual traz um novo e os dois ganham alguma vantagem.", "Indique um amigo e os dois ganham um mês grátis: 30% dos novos clientes vieram assim."],
+["CPA", "Custo por Aquisição", "mkt", "Quanto custa, em média, cada conversão de uma campanha: uma venda, um cadastro ou uma assinatura.", "A campanha gastou R$ 3 mil e gerou 60 vendas: CPA de R$ 50."],
+["CPV", "Custo por Visualização", "mkt", "Quanto se paga, em média, por cada visualização de um vídeo em anúncio.", "Com CPV de R$ 0,04, mil visualizações do vídeo custam R$ 40."],
+["D2C", "Direct to Consumer", "mkt", "Quando a marca vende direto para o consumidor final, sem lojas ou distribuidores no meio.", "A marca de café saiu dos mercados e passou a vender por assinatura no próprio site."],
+["Marketplace", "", "mkt", "Plataforma que reúne vários vendedores num lugar só e cobra uma comissão por venda.", "Vender no marketplace trouxe volume, mas a comissão de 16% exigiu rever os preços."],
+["Mapa da empatia", "", "mkt", "Ferramenta para entender o cliente: o que ele pensa, sente, vê, ouve, fala e faz, e quais são suas dores e ganhos.", "O mapa da empatia mostrou que o pastor tem medo de parecer comercial nas redes."],
+["Pageview", "", "mkt", "Cada vez que uma página de um site é carregada. Mostra volume de acesso, não quantas pessoas diferentes vieram.", "O blog teve 20 mil pageviews, mas só 6 mil visitantes únicos."],
+["PR", "Public Relations", "mkt", "Relações públicas: trabalho de construir a reputação da marca na imprensa e na opinião pública, sem pagar por mídia.", "Uma matéria espontânea no jornal da cidade trouxe mais clientes que um mês de anúncios."],
+["BATNA", "Best Alternative to a Negotiated Agreement", "ven", "A melhor alternativa que você tem se a negociação não fechar. Quanto melhor ela for, mais força você tem para negociar.", "Com outra proposta já aprovada na mão, nossa BATNA era forte e não aceitamos o desconto."],
+["Challenger sale", "", "ven", "Método de vendas em que o vendedor ensina algo novo ao cliente, desafia o jeito como ele pensa o problema e conduz a conversa.", "Em vez de perguntar o que queriam, mostramos que o site antigo estava perdendo 40% dos contatos."],
+["SPIN selling", "Situação, Problema, Implicação, Necessidade", "ven", "Técnica de perguntas em quatro etapas que leva o próprio cliente a perceber o tamanho do problema e o valor da solução.", "Depois de perguntar quanto custava cada evento vazio, o cliente mesmo pediu a proposta."],
+["Social selling", "", "ven", "Usar as redes sociais para criar relacionamento e autoridade com potenciais clientes antes de vender.", "Os posts semanais no LinkedIn geraram três reuniões sem nenhuma prospecção fria."],
+["Bundle", "", "ven", "Pacote de produtos ou serviços vendidos juntos por um preço menor do que a soma separada.", "Logo, site e redes no mesmo pacote saem 20% mais baratos que contratar cada um."],
+["Venda casada", "", "ven", "Condicionar a venda de um produto à compra de outro. No Brasil é prática abusiva proibida pelo Código de Defesa do Consumidor.", "Exigir que o cliente contrate a hospedagem para vender o site seria venda casada."],
+["Recompra", "", "ven", "Quando o cliente volta e compra de novo. A taxa de recompra mostra se o produto e a experiência fidelizam.", "40% das clientes fazem recompra em até 60 dias, então o foco virou retenção."],
+["Ganha-ganha", "Win-win", "ven", "Negociação em que os dois lados saem melhor do que entraram, em vez de um ganhar à custa do outro.", "Demos prazo maior e o cliente fechou contrato anual: ganha-ganha."],
+["Value-based pricing", "Preço baseado em valor", "ven", "Definir o preço pelo valor que a solução gera para o cliente, e não só pelo custo ou pelas horas trabalhadas.", "A marca nova vai ajudar a dobrar o ticket do cliente, então o preço reflete isso, não as 40 horas."],
+["OTE", "On Target Earnings", "ven", "Remuneração total que um vendedor recebe se bater 100% da meta: salário fixo mais comissão esperada.", "O OTE do SDR é R$ 6 mil: R$ 3,5 mil fixos e R$ 2,5 mil de variável na meta."],
+["B2B e B2C", "Business to Business / Business to Consumer", "ven", "B2B é quando uma empresa vende para outra empresa; B2C, quando vende direto para pessoas físicas.", "A agência é B2B: vende para empresas, mesmo que o post final fale com o consumidor."],
+["B2B2C", "Business to Business to Consumer", "ven", "Modelo em que a empresa vende para outra empresa, que leva o produto até o consumidor final.", "O app de devocionais é vendido para igrejas, que o oferecem aos membros: B2B2C."],
+["Customer success", "Sucesso do cliente", "ven", "Área que acompanha o cliente depois da venda para garantir que ele tenha o resultado esperado, renove e indique.", "O customer success liga no 30º dia para ver se o cliente já usa todas as funções."],
+["Roleplay", "", "ven", "Simulação de uma conversa de venda ou atendimento, com alguém fazendo o papel do cliente, para treinar.", "Antes da reunião grande, fizemos roleplay das cinco objeções mais prováveis."],
+["BHAG", "Big Hairy Audacious Goal", "est", "Meta grande, ousada e de longo prazo (10 a 30 anos) que dá direção e energia para toda a empresa.", "Nossa BHAG: ser a referência em marca para igrejas na América Latina até 2040."],
+["Core business", "", "est", "O negócio principal da empresa, aquilo que ela faz de melhor e que gera a maior parte do valor.", "Paramos de fazer eventos para focar no core business: identidade visual."],
+["Cisne negro", "", "est", "Evento raro, imprevisível e de impacto enorme, que depois parece óbvio em retrospecto.", "A pandemia foi um cisne negro para quem vivia de eventos presenciais."],
+["Mundo VUCA", "Volátil, Incerto, Complexo, Ambíguo", "est", "Expressão que descreve um ambiente de negócios instável, que muda rápido e é difícil de prever.", "Num mundo VUCA, planejar o ano inteiro sem revisão trimestral é arriscado."],
+["Mundo BANI", "Frágil, Ansioso, Não linear, Incompreensível", "est", "Evolução do conceito VUCA: descreve um mundo em que as coisas quebram fácil, geram ansiedade e fogem da lógica de causa e efeito.", "Com algoritmos mudando toda semana, as redes sociais são um retrato do mundo BANI."],
+["Oceano vermelho", "", "est", "Mercado já disputado, onde todos brigam pelos mesmos clientes e a competição acontece principalmente por preço.", "Fazer logo barato é oceano vermelho: sempre tem alguém cobrando menos."],
+["Aliança estratégica", "", "est", "Parceria entre empresas que juntam forças para alcançar um objetivo, mantendo cada uma sua independência.", "A aliança com a produtora de vídeo permite vender campanhas completas."],
+["Alinhamento estratégico", "", "est", "Quando metas, projetos e decisões de todas as áreas apontam para a mesma estratégia da empresa.", "Sem alinhamento estratégico, o comercial vendia sites e a produção queria focar em marca."],
+["Business Model Canvas", "BMC", "est", "Quadro de uma página com os nove blocos de um modelo de negócio: clientes, proposta de valor, canais, receitas, custos e outros.", "Em uma tarde, o Business Model Canvas mostrou que faltava um canal de aquisição claro."],
+["Spin-off", "", "est", "Nova empresa criada a partir de uma área ou projeto de uma empresa existente, que passa a andar sozinha.", "O curso interno de design virou um spin-off com marca e equipe próprias."],
+["Open innovation", "Inovação aberta", "est", "Inovar com ideias e parceiros de fora da empresa (startups, universidades, clientes), e não só com a equipe interna.", "O banco abriu um desafio para startups resolverem a fila do atendimento."],
+["Skin in the game", "", "est", "Ter algo a perder com o resultado. Quem arrisca o próprio dinheiro ou reputação tende a decidir com mais cuidado.", "O consultor aceitou receber parte do pagamento só se a meta fosse batida: skin in the game."],
+["Triple bottom line", "TBL", "est", "Ideia de medir o sucesso da empresa em três frentes: lucro, pessoas e planeta.", "Pelo triple bottom line, a gráfica mede também o papel reciclado e o bem-estar da equipe."],
+["Propriedade intelectual", "", "est", "Direitos sobre criações da mente: marcas, patentes, direitos autorais e desenhos. Protege quem criou contra cópia.", "Registrar a marca no INPI dá ao cliente o direito exclusivo de usar o nome no seu setor."],
+["Time to market", "", "est", "Tempo entre a ideia de um produto e o momento em que ele chega ao mercado. Quanto menor, mais rápido se aprende e se fatura.", "Usar templates prontos reduziu o time to market do curso de 4 meses para 5 semanas."],
+["Ciclo OODA", "Observar, Orientar, Decidir, Agir", "est", "Modelo de tomada de decisão em quatro etapas, repetido rápido. Quem gira o ciclo mais rápido que o concorrente ganha vantagem.", "Toda segunda: olhamos os números dos anúncios, entendemos o que mudou, decidimos o ajuste e subimos a versão nova."],
+["Roadmap", "", "est", "Plano visual com as próximas entregas de um produto ou projeto ao longo do tempo, por prioridade.", "O roadmap do app prevê o modo escuro em março e as notificações em maio."],
+["5S", "", "ges", "Método japonês de organização em cinco sensos: utilização, ordenação, limpeza, padronização e disciplina.", "Aplicamos o 5S nas pastas do servidor: cada cliente tem a mesma estrutura de arquivos."],
+["5W2H", "", "ges", "Checklist para planejar uma ação: o quê, por quê, onde, quando, quem, como e quanto custa.", "O 5W2H do lançamento deixou claro quem posta, em que dia e com qual verba."],
+["Amplitude de controle", "", "ges", "Quantas pessoas se reportam diretamente a um mesmo gestor. Muito alta, ele não dá conta; muito baixa, sobra hierarquia.", "Com 14 pessoas ligadas a ela, a amplitude de controle da diretora ficou grande demais."],
+["Avaliação de desempenho", "", "ges", "Processo periódico de medir como cada pessoa está entregando, com base em metas e comportamentos combinados.", "Na avaliação de desempenho semestral, cada designer recebe nota em prazo, qualidade e autonomia."],
+["PDI", "Plano de Desenvolvimento Individual", "ges", "Plano com as metas de crescimento de uma pessoa, as ações para chegar lá e os prazos.", "O PDI dela inclui liderar um projeto sozinha e fazer um curso de motion até junho."],
+["Daily", "", "ges", "Reunião curta, diária e em pé (até 15 minutos) em que cada um diz o que fez, o que vai fazer e o que está travando.", "Na daily, o redator avisou que estava esperando as fotos do cliente."],
+["Scrum", "", "ges", "Método ágil que organiza o trabalho em sprints curtos, com papéis definidos (dono do produto, scrum master, time) e reuniões fixas.", "Com Scrum, o site é entregue em partes a cada duas semanas para o cliente aprovar."],
+["Squad", "", "ges", "Equipe pequena e multidisciplinar com autonomia para cuidar de um objetivo ou parte do produto do começo ao fim.", "O squad de lançamentos tem designer, redator, editor de vídeo e um gestor de tráfego."],
+["Metodologia ágil", "", "ges", "Forma de trabalhar em ciclos curtos, entregando partes funcionais e ajustando o plano com o feedback do cliente.", "Em vez de mostrar o site pronto em três meses, mostramos uma parte nova toda semana."],
+["Design thinking", "", "ges", "Abordagem para resolver problemas partindo da necessidade real das pessoas: entender, definir, idear, prototipar e testar.", "Antes de desenhar o app, entrevistamos dez membros da igreja para entender a rotina deles."],
+["Design sprint", "", "ges", "Processo de cinco dias para sair de um problema a um protótipo testado com usuários reais.", "Na design sprint, a sexta-feira foi de testes com cinco clientes usando o protótipo."],
+["Matriz RACI", "Responsável, Aprovador, Consultado, Informado", "ges", "Tabela que define, para cada tarefa, quem executa, quem aprova, quem é consultado e quem só precisa saber.", "A matriz RACI acabou com a dúvida de quem aprova a arte final: é o diretor de arte."],
+["Ownership", "Senso de dono", "ges", "Atitude de assumir um resultado como se fosse seu: resolver, avisar e acompanhar sem esperar alguém mandar.", "Ela notou o erro no arquivo da gráfica e corrigiu antes de imprimir: isso é ownership."],
+["Soft skills", "", "ges", "Habilidades comportamentais, como comunicação, empatia, organização e trabalho em equipe.", "Ele é ótimo no Photoshop, mas precisa evoluir em soft skills para atender clientes."],
+["Mentoria", "", "ges", "Relação em que alguém mais experiente orienta outra pessoa no desenvolvimento da carreira ou do negócio.", "A mentoria mensal ajudou a júnior a apresentar as próprias propostas aos clientes."],
+["Cultura organizacional", "", "ges", "O conjunto de valores, crenças e comportamentos que definem como as coisas realmente acontecem dentro da empresa.", "Na nossa cultura organizacional, errar e avisar cedo é melhor do que esconder."],
+["Board", "Conselho de administração", "ges", "Grupo de conselheiros que orienta e fiscaliza a diretoria nas decisões estratégicas da empresa.", "O board aprovou a abertura da filial, mas pediu um plano de caixa antes."],
+["Outsourcing", "Terceirização", "ges", "Contratar outra empresa para fazer uma atividade que não é o foco do negócio.", "Fazemos outsourcing da contabilidade e da impressão para focar em criação."],
+["Six Sigma", "", "ges", "Metodologia de melhoria de processos que usa dados e estatística para reduzir erros e variações.", "Com Six Sigma, a gráfica baixou o erro de cor de 5% para menos de 1% dos pedidos."],
+["BAU", "Business as Usual", "ges", "O trabalho do dia a dia que mantém a operação rodando, diferente de projetos especiais ou mudanças.", "Com o BAU tomando 90% da semana, sobra pouco tempo para o projeto novo."],
+["POP", "Procedimento Operacional Padrão", "ges", "Documento com o passo a passo de uma tarefa repetitiva, para que qualquer pessoa a faça do mesmo jeito.", "Com o POP de fechamento de arquivo, nenhum material sai mais sem sangria."],
+["Método STAR", "Situação, Tarefa, Ação, Resultado", "ges", "Forma de responder perguntas de entrevista ou dar feedback contando a situação, a tarefa, a ação tomada e o resultado.", "Pelo método STAR, ela contou o prazo apertado, o que fez e o cliente que renovou."],
+["Feedforward", "", "ges", "Orientação voltada para o futuro: em vez de falar do que deu errado, sugere o que fazer da próxima vez.", "Em vez de criticar a apresentação, o líder deu feedforward: comece pelo resultado na próxima."],
+["Aceleradora", "", "sta", "Programa que apoia startups em estágio inicial por alguns meses com mentoria, conexões e às vezes investimento, em troca de participação.", "Depois de três meses na aceleradora, a startup saiu com cinco clientes e um investidor."],
+["Incubadora", "", "sta", "Instituição que abriga empresas nascentes, oferecendo espaço, estrutura e orientação por um período mais longo que uma aceleradora.", "A incubadora da universidade deu sala, internet e consultoria jurídica no primeiro ano."],
+["Acqui-hiring", "", "sta", "Comprar uma empresa principalmente para contratar o time dela, e não pelo produto.", "A big tech comprou a startup, desligou o app e levou os oito engenheiros: acqui-hiring."],
+["Corporate venture", "", "sta", "Quando uma empresa grande investe em startups para inovar, ganhar acesso a tecnologia ou abrir novos mercados.", "O braço de corporate venture da rede de farmácias investiu em uma healthtech."],
+["Crowdfunding", "Financiamento coletivo", "sta", "Arrecadar dinheiro para um projeto com muitas pessoas contribuindo com pouco, normalmente por uma plataforma online.", "O livro foi impresso com crowdfunding: 600 apoiadores pagaram antes de existir."],
+["Deal flow", "", "sta", "O fluxo de oportunidades de investimento que chega até um investidor ou fundo.", "O fundo tem um deal flow de 300 startups por mês e investe em duas."],
+["Prova de conceito", "Proof of Concept (PoC)", "sta", "Teste pequeno para mostrar que uma ideia ou tecnologia funciona na prática antes de investir de verdade.", "A prova de conceito mostrou que o chatbot respondia 70% das dúvidas sozinho."],
+["Product-led growth", "PLG", "sta", "Estratégia em que o próprio produto é o principal motor de aquisição e venda, geralmente com uso gratuito antes da compra.", "O app cresce por product-led growth: quem usa o plano grátis convida o time e acaba assinando."],
+["Customer development", "", "sta", "Processo de validar hipóteses de negócio conversando com clientes reais antes de construir o produto inteiro.", "Vinte entrevistas de customer development mostraram que o problema era o preço, não o design."],
+["Startup", "", "sta", "Empresa jovem que busca um modelo de negócio repetível e escalável em condições de muita incerteza.", "Não é o tamanho que faz uma startup: é estar procurando um modelo que cresça rápido."],
+["ARPU", "Average Revenue Per User", "dad", "Receita média por usuário ou cliente em um período. Total de receita dividido pelo número de clientes.", "R$ 50 mil de receita com 500 assinantes: ARPU de R$ 100 por mês."],
+["DAU/MAU", "Daily / Monthly Active Users", "dad", "Usuários ativos por dia e por mês. A divisão DAU ÷ MAU mostra o quanto o produto vira hábito.", "Com 3 mil DAU e 10 mil MAU, 30% dos usuários abrem o app todo dia."],
+["CSAT", "Customer Satisfaction Score", "dad", "Nota de satisfação do cliente com uma interação específica, geralmente de 1 a 5 logo depois do atendimento.", "O CSAT do suporte subiu de 3,9 para 4,6 depois do novo roteiro de respostas."],
+["CES", "Customer Effort Score", "dad", "Mede quanto esforço o cliente teve para resolver algo. Quanto menos esforço, maior a chance de ele ficar.", "O CES mostrou que trocar a forma de pagamento era difícil demais no site."],
+["Matriz RFV", "Recência, Frequência, Valor", "dad", "Forma de segmentar clientes por quão recente foi a última compra, com que frequência compram e quanto gastam.", "A matriz RFV separou as 80 melhores clientes para uma ação exclusiva de fim de ano."],
+["Data-driven", "Orientado por dados", "dad", "Tomar decisões com base em dados e testes, e não em achismo ou na opinião de quem fala mais alto.", "Ser data-driven foi olhar os números e cortar o canal que todo mundo gostava, mas não vendia."],
+["Business intelligence", "BI", "dad", "Conjunto de ferramentas e processos que reúnem os dados da empresa em painéis e relatórios para apoiar decisões.", "O painel de BI mostra vendas, margem e inadimplência por cliente, atualizado todo dia."],
+["Data storytelling", "", "dad", "Apresentar dados contando uma história: contexto, o que os números mostram e o que fazer com isso.", "Em vez de 20 gráficos, o relatório mostrou três números e a decisão que eles pedem."],
+["YTD", "Year to Date", "dad", "Acumulado do ano até hoje: soma de um indicador desde 1º de janeiro até a data atual.", "O faturamento YTD é de R$ 480 mil, 12% acima do mesmo período do ano passado."],
+["MTD", "Month to Date", "dad", "Acumulado do mês até hoje: soma de um indicador desde o primeiro dia do mês.", "No dia 15, as vendas MTD já batem 60% da meta mensal."],
+["Abandono de carrinho", "", "dad", "Percentual de pessoas que colocam produtos no carrinho da loja online e saem sem comprar.", "Com 70% de abandono de carrinho, um e-mail de lembrete trouxe de volta 8% desses carrinhos."],
+["TMA", "Tempo Médio de Atendimento", "dad", "Tempo médio que leva para atender e resolver cada contato de um cliente.", "Com respostas prontas no WhatsApp, o TMA caiu de 12 para 5 minutos."],
+["IA generativa", "GenAI", "tec", "Inteligência artificial que cria conteúdo novo, como texto, imagem, vídeo ou código, a partir de um pedido em linguagem comum.", "A IA generativa faz dez variações de legenda em segundos; o redator escolhe e ajusta a melhor."],
+["Prompt", "", "tec", "A instrução que você escreve para uma IA. Quanto mais claro o contexto, o formato e o objetivo, melhor a resposta.", "O prompt bom diz para quem é o texto, o tom, o tamanho e mostra um exemplo."],
+["Machine learning", "Aprendizado de máquina", "tec", "Área da IA em que sistemas aprendem padrões a partir de dados, sem ser programados regra por regra.", "O machine learning do e-commerce aprendeu quais clientes tendem a comprar de novo."],
+["API", "Application Programming Interface", "tec", "Uma porta que permite a um sistema conversar com outro e trocar dados automaticamente.", "Pela API do banco, o sistema dá baixa nos boletos pagos sem ninguém digitar nada."],
+["RPA", "Robotic Process Automation", "tec", "Robôs de software que repetem tarefas manuais em sistemas, como copiar dados, preencher formulários e gerar relatórios.", "Um robô de RPA passou a emitir as 200 notas fiscais do mês, que antes a equipe digitava à mão."],
+["RAG", "Retrieval-Augmented Generation", "tec", "Técnica em que a IA consulta uma base de documentos antes de responder, para usar informação atual e da própria empresa.", "Com RAG, o assistente responde dúvidas dos clientes usando o manual real do produto."],
+["Open source", "Código aberto", "tec", "Software com código público, que qualquer pessoa pode usar, estudar, modificar e distribuir.", "O Blender é open source: o estúdio usa sem pagar licença."],
+["Cloud computing", "Computação em nuvem", "tec", "Usar servidores, armazenamento e programas pela internet, pagando pelo uso, em vez de manter máquinas próprias.", "Os arquivos dos clientes ficam na nuvem e a equipe acessa de qualquer lugar."]
+];
+
+const T_EN=[
+["EBITDA","Earnings Before Interest, Taxes, Depreciation and Amortization","fin","Profit before interest, taxes, depreciation and amortization. It shows what the operation earns on its own, without the effects of debt and accounting.","With $120k of EBITDA this year, the studio proves the business pays for itself, even while it finances new equipment."],
+["Cash flow","","fin","The record of money coming in and going out over a period. It is not the same as profit: a profitable company can still go under if cash arrives after the bills are due.","The project wraps in March, but the client pays in 60 days, so April's cash flow will be tight."],
+["Working capital","","fin","The money a business needs on hand to cover costs while it waits for clients to pay.","Longer payment terms mean we need more working capital."],
+["Gross margin","","fin","Revenue minus the direct cost of what was sold, as a percentage of revenue. It shows how much each sale leaves before fixed expenses.","We charged $10k and paid the freelancer $4k: a 60% gross margin."],
+["Net margin","","fin","The profit left after all costs, expenses and taxes, as a percentage of revenue.","We billed $50k and kept $7.5k: a 15% net margin."],
+["ROI","Return on Investment","fin","How much a spend brought back compared to what it cost. Formula: (gain − cost) ÷ cost.","A $2k course led to $8k in new projects: a 300% ROI."],
+["Break-even","Break-even point","fin","The point where revenue exactly covers costs: no profit, no loss. Everything sold beyond it is profit.","With $15k in fixed costs, we break even with the third client of the month."],
+["Income statement","Profit and loss (P&L)","fin","A report that lists, from top to bottom, revenue, costs, expenses and the resulting profit or loss for a period.","The accountant sent the half-year P&L: revenue went up, but so did software spending."],
+["Balance sheet","","fin","A snapshot of the company on a given date: what it owns (assets), what it owes (liabilities) and what belongs to the owners (equity).","The bank asked for our balance sheet before approving the credit line."],
+["Fixed cost","","fin","A cost that stays the same no matter how much you sell, like rent, salaries and subscriptions.","Even in a month with no projects, our $9k of fixed costs still come due."],
+["Variable cost","","fin","A cost that rises and falls with sales volume, like materials, commissions and shipping.","Every extra video needs more outsourced editing hours: a variable cost."],
+["Owner's draw","","fin","What a business owner pays themselves for working in the company, kept separate from profit distributions.","I set a fixed monthly draw so my pay stays separate from the company's cash."],
+["Valuation","","fin","An estimate of what a company is worth, using methods like discounted cash flow or comparison with similar companies.","The investor proposed a $5M pre-money valuation."],
+["Revenue","Top line","fin","Everything sold in a period, before costs and taxes. It measures size, not health.","Doing $1M in revenue at a negative margin is just growing at a loss."],
+["Recurring revenue","","fin","Revenue that repeats predictably, like subscriptions, memberships and monthly retainers.","Our three social media retainers are the studio's recurring revenue."],
+["CAPEX","Capital Expenditure","fin","Spending on assets that last for years, like equipment, renovations and property.","The new camera and lenses go into this year's CAPEX."],
+["OPEX","Operating Expenditure","fin","The day-to-day spending that keeps the business running, like utilities, salaries and software.","Moving from our own servers to the cloud turns CAPEX into OPEX."],
+["Payback period","","fin","How long an investment takes to pay for itself with what it generates.","The $12k rig brings in $2k a month: a six-month payback."],
+["Delinquency","Bad debt","fin","Money clients should have paid but haven't by the due date, usually tracked as a share of total receivables.","With 8% of invoices late, we started asking for 50% upfront."],
+["Markup","","fin","The multiplier applied to cost to reach a selling price that covers expenses, taxes and profit.","A $1,000 cost with a 2.5 markup becomes a $2,500 price."],
+["Discounted cash flow","DCF","fin","A valuation method that projects a company's future cash and brings it back to today's value, accounting for risk and time.","By DCF, the next five years are worth $3M today."],
+["Compound interest","","fin","Interest calculated on the original amount plus the interest already added. It makes both investments and debts grow faster and faster.","At 12% a month, a credit card balance nearly quadruples in a year thanks to compound interest."],
+["Branding","","mkt","Managing everything that shapes how people see a brand: visual identity, tone of voice, experience and promise.","The rebrand wasn't just a new logo: it changed how we talk to clients."],
+["Positioning","","mkt","The place a brand wants to hold in the customer's mind compared with its competitors.","Our positioning: the design studio for churches that want to look like premium brands."],
+["Persona","","mkt","A semi-fictional profile of the ideal customer, with goals, pains and habits, used to guide communication.","Our persona, Ana, 34, runs a clinic and has no time to approve ten rounds of artwork."],
+["CTA","Call to Action","mkt","A prompt that tells the audience the next step: buy, book, download, comment.","We swapped the CTA from \"learn more\" to \"book your assessment\" and clicks doubled."],
+["Copywriting","","mkt","Persuasive writing meant to move the reader to act, like buying or signing up.","The page copy stopped listing features and started promising outcomes."],
+["Inbound marketing","","mkt","Attracting customers with useful content instead of chasing them with direct outreach.","Our educational carousels bring in clients through inbound, with no cold prospecting."],
+["Lead","","mkt","A person or company that showed interest and left a way to be contacted, like an email or phone number.","The e-book brought in 300 leads in one week."],
+["MQL","Marketing Qualified Lead","mkt","A lead whose behavior and profile suggest a real chance of buying, ready for a sales conversation.","Anyone who downloads the price sheet and opens three emails becomes an MQL."],
+["Sales funnel","","mkt","The stages a customer goes through, from discovery to purchase. At each stage, some people drop off.","The top of the funnel gets 10,000 visits; the bottom, 30 contracts."],
+["Paid traffic","","mkt","Visits bought through ads on platforms like Meta, Google and TikTok.","We put $1,500 into paid traffic to launch the collection."],
+["Organic traffic","","mkt","Visits that arrive without ads, through search, social media or word of mouth.","After the blog content went live, organic traffic started bringing half our leads."],
+["SEO","Search Engine Optimization","mkt","The practices that help a page rank better on Google and other search engines.","Thanks to SEO, our visual identity article reached the first page."],
+["Landing page","","mkt","A page with a single conversion goal and no menus or distractions.","The workshop landing page has only the pitch, the testimonials and the sign-up button."],
+["Retargeting","Remarketing","mkt","Ads shown to people who already interacted with the brand, like visiting the site or watching a video.","Shoppers who left their cart saw a retargeting ad with free shipping."],
+["Brand awareness","","mkt","How well the public knows and remembers a brand. It's usually the first goal of reach campaigns.","The billboard campaign was about brand awareness, not direct sales."],
+["Share of voice","","mkt","The slice of a market's conversations, searches or ads that belongs to your brand.","We're 20% of the mentions of coffee shops in the neighborhood: that's our share of voice."],
+["UGC","User-Generated Content","mkt","Content customers create on their own, like photos, videos and reviews, that the brand then uses.","Customer videos of the product (UGC) converted better than the produced ad."],
+["ROAS","Return on Ad Spend","mkt","Revenue generated for every dollar spent on ads. Formula: campaign revenue ÷ ad spend.","We spent $1k and sold $4k: a ROAS of 4."],
+["Target audience","","mkt","The group of people a brand wants to reach, defined by data like age, location, income and interests.","The course's target audience is beginner designers aged 18 to 28."],
+["ICP","Ideal Customer Profile","ven","The profile of the customer who gets the most from the product and brings the best return. It tells sales where to spend their time.","Our ICP: clinics with 3 to 10 practitioners that already run ads."],
+["Pipeline","","ven","All the sales opportunities in progress, organized by stage.","We have $80k in the pipeline, but only $20k at the proposal stage."],
+["Forecast","","ven","A prediction of sales or revenue for a period, based on the pipeline and past results.","The quarterly forecast points to $150k if half the proposals close."],
+["Follow-up","","ven","A check-in after a meeting or proposal to keep the deal moving.","I sent the follow-up two days after the pitch and the client signed."],
+["Upsell","","ven","Selling a bigger, better or more complete version of what the customer is already buying.","The client came for a logo and left with the full identity package: an upsell."],
+["Cross-sell","","ven","Selling a product or service that complements what the customer already bought.","Clients who hire us for a visual identity get offered social media templates."],
+["Objection","","ven","A reason the customer gives for not buying now, like price, timing or lack of trust.","The most common objection is \"it's too expensive\"; we answer by showing the project's return."],
+["Pitch","","ven","A short, persuasive presentation of an idea, product or company.","In a two-minute pitch, we covered the problem, the solution and the expected result."],
+["SDR","Sales Development Representative","ven","The person who prospects and qualifies leads before handing them to whoever closes the deal.","The SDR books the meetings; the closer runs the negotiation."],
+["Closer","","ven","The salesperson in charge of the final stage of a deal, who turns the opportunity into a contract.","The closer only gets qualified leads and focuses on closing."],
+["CRM","Customer Relationship Management","ven","A system that records customers, contacts and deals, keeping the history of each relationship.","Everything the client said in the meeting goes into the CRM."],
+["SQL","Sales Qualified Lead","ven","A lead that sales has confirmed has the need, the budget and the timing to buy.","After the qualifying call, the MQL became an SQL and got a proposal."],
+["Sales cycle","","ven","The average time between first contact and a signed contract.","With large companies, the sales cycle runs past 90 days."],
+["Rapport","","ven","The connection and trust built between seller and customer that make an honest conversation easier.","Starting with the brand's story built rapport before we talked price."],
+["Outbound","","ven","Active prospecting: the company reaches out by call, email or message instead of waiting for customers to come.","We built a list of 50 restaurants for an outbound campaign."],
+["Value proposition","","ven","A clear statement of what problem you solve, for whom, and why you beat the alternatives.","Our value proposition: a finished visual identity in 15 days, with no endless revision rounds."],
+["Average order value","Average ticket","ven","The average amount of each sale. Formula: total revenue ÷ number of sales.","20 projects and $60k billed: an average ticket of $3k."],
+["SWOT","Strengths, Weaknesses, Opportunities, Threats","est","An analysis of a business's internal strengths and weaknesses and its external opportunities and threats.","In our SWOT, the strength is the portfolio; the threat, cheap AI tools."],
+["Benchmarking","","est","Studying leading companies to compare results and adapt their best practices.","We benchmarked three international studios to design our briefing process."],
+["Competitive advantage","","est","What lets a company deliver more value or cost less than its rivals, in a way that's hard to copy.","Our competitive advantage is serving churches with a premium brand language."],
+["Market share","","est","The percentage of a market's sales that belongs to one company.","With a 12% market share, we're the third-largest brand in the region."],
+["Niche","","est","A specific, well-defined segment of a market with its own needs.","Instead of serving any company, we chose the healthcare niche."],
+["Blue ocean","","est","A new market with no direct competition, created by offering something rivals don't. Its opposite is the red ocean, where everyone fights on price.","Cirque du Soleil created a blue ocean by blending circus and theater."],
+["Business model","","est","How a company creates value, delivers it to customers and makes money from it.","We moved our business model from one-off projects to a monthly subscription."],
+["Trade-off","","est","A choice where gaining one thing means giving up another.","Delivering in one week has a trade-off: fewer rounds of revisions."],
+["Commodity","","est","A product or service with no differentiation, where customers choose mostly on price.","Cheap one-off graphics became a commodity; brand strategy didn't."],
+["Scalability","","est","The ability to grow revenue without costs growing at the same rate.","A recorded course scales; one-on-one coaching doesn't."],
+["Moat","Economic moat","est","A barrier that protects a company from competitors, like a strong brand, patents, a user network or high switching costs.","The student community is the school's moat: hard to copy."],
+["M&A","Mergers and Acquisitions","est","One company buying another, or two companies combining into one.","The agency grew through M&A, buying two smaller studios."],
+["Go-to-market","GTM","est","The plan for taking a product to market: for whom, through which channel, at what price and with what message.","The app's go-to-market starts with partner churches before the general public."],
+["Stakeholder","","est","Anyone who affects or is affected by the business: customers, partners, team, suppliers, community.","Before rebranding, we listened to the church's stakeholders, not just the pastor."],
+["Due diligence","","est","A detailed review of a company's finances, contracts and risks before buying it or investing in it.","During due diligence, the investor found an undisclosed labor lawsuit."],
+["Barrier to entry","","est","An obstacle that makes it hard for new competitors to come in, like high upfront investment, licenses or an established brand.","The health permit is a barrier to entry for new clinics."],
+["KPI","Key Performance Indicator","ges","A key metric that shows whether the company or team is heading toward its goal.","Our support KPI is answering clients within 4 hours."],
+["OKR","Objectives and Key Results","ges","A goal-setting method that pairs an inspiring objective with measurable results, usually reviewed every quarter.","Objective: become the go-to design studio for churches. Key result: 10 new clients this quarter."],
+["SMART goal","Specific, Measurable, Achievable, Relevant, Time-bound","ges","A well-defined goal with a clear number, deadline and purpose.","\"Grow\" isn't a SMART goal; \"sign 4 recurring contracts by March\" is."],
+["Backlog","","ges","A prioritized list of tasks and ideas that haven't been done yet.","The website redesign is in the backlog, behind client deliverables."],
+["Sprint","","ges","A short, fixed work cycle, usually 1 to 4 weeks, with deliverables set at the start.","In this two-week sprint we shipped the app and the brand guidelines."],
+["Kanban","","ges","A visual board with columns like to do, doing and done, used to track the flow of work.","Every client post is a card on the Kanban board until it's approved."],
+["Bottleneck","","ges","The step that limits the speed of the whole process. Improving other steps doesn't help while it's still there.","The bottleneck is client approval: the artwork is ready and sits waiting for days."],
+["SLA","Service Level Agreement","ges","The deadlines and quality standards agreed with a client.","Our SLA guarantees revisions within 48 business hours."],
+["Onboarding","","ges","The process of bringing in a new client or employee so they start well and quickly.","Client onboarding covers the briefing, folder access and the timeline."],
+["Brief","","ges","A document that sums up a project's goal, audience, deadline, references and deliverables.","A clear brief saves three rounds of revisions."],
+["Scope","","ges","The definition of what is and isn't included in a project.","Photography isn't in scope; it's quoted separately."],
+["Scope creep","","ges","The uncontrolled growth of a project's scope without adjusting the deadline or the price.","\"Just one more graphic\" every week is scope creep."],
+["PDCA","Plan, Do, Check, Act","ges","A continuous improvement cycle: plan, carry it out, check the result and act to correct it.","We ran PDCA on support: tested a script, measured it and adjusted."],
+["Accountability","","ges","Owning a result, including answering for it, without passing the blame.","Every project has one owner who is accountable for the deadline."],
+["Turnover","Employee turnover","ges","How many people leave the team and get replaced over a period.","High turnover is expensive in hiring and training."],
+["One-on-one","1:1","ges","A recurring private conversation between a manager and a team member about progress, blockers and growth.","Biweekly one-on-ones revealed the editor was overloaded."],
+["Deadline","","ges","The final due date for a deliverable.","The campaign deadline is Friday at 6 p.m."],
+["Feedback","","ges","A response to someone's work or behavior, meant to keep what works and fix what doesn't.","Good feedback is specific: \"the headline is too small on mobile\", not \"I don't like it\"."],
+["Delegation","","ges","Handing over a task and the authority to do it, while still following the result.","Delegating video editing freed up 10 hours a week for sales."],
+["MVP","Minimum Viable Product","sta","The simplest version of a product that can test whether people really want the solution.","The app's MVP was a spreadsheet with a form, before any code."],
+["Product-market fit","","sta","The moment a product serves a market so well that demand grows almost on its own.","When clients started referring us without being asked, we felt product-market fit."],
+["Pivot","","sta","Changing the direction of the business, like the audience, product or model, based on what you've learned.","The startup pivoted from a consumer app to software for businesses."],
+["Bootstrapping","","sta","Growing with your own money and the profit from operations, without outside investors.","The studio was bootstrapped: every piece of gear was paid for by projects."],
+["Seed round","","sta","The first formal investment round, used to validate the product and find traction.","We raised $2M in the seed round to hire the product team."],
+["Equity","","sta","Ownership: the slice of the company that belongs to each founder or investor.","The developer took a lower salary in exchange for 5% equity."],
+["Vesting","","sta","A rule under which a partner or employee earns their ownership gradually, over an agreed period.","Four-year vesting: anyone who leaves in the first year walks away with no shares."],
+["Cap table","","sta","A table showing who owns how much of the company and how that changes with each funding round.","After the seed, the cap table shows the founders holding 80%."],
+["Runway","","sta","How many months the company can survive on its current cash at its current spending rate.","With $300k in the bank and a $25k monthly burn, we have 12 months of runway."],
+["Burn rate","","sta","How fast the company spends its cash each month while it isn't profitable yet.","The burn rate rose to $40k after the new hires."],
+["SaaS","Software as a Service","sta","Software sold as a subscription and used over the internet, with nothing to install.","Figma and Notion are examples of SaaS."],
+["Unicorn","","sta","A privately held startup valued at $1 billion or more.","Airbnb became a unicorn just a few years after launch."],
+["Traction","","sta","Concrete evidence that the business is growing, like users, revenue or retention.","Investors want to see traction, not just a good idea."],
+["Angel investor","","sta","An individual who invests their own money in very early-stage startups, often bringing experience and contacts too.","An angel from the industry came in with $200k and mentoring."],
+["Pitch deck","","sta","A short presentation that sums up the problem, solution, market, traction, team and how much the startup wants to raise.","The pitch deck has 12 slides and ends with the ask."],
+["TAM, SAM, SOM","Total, Serviceable and Obtainable Market","sta","Three market sizes: everything that exists, the part you can serve, and the part you can realistically win.","TAM: every church in the country. SAM: those that invest in communication. SOM: 300 in the next three years."],
+["CAC","Customer Acquisition Cost","dad","How much you spend on marketing and sales to win each new customer.","We spent $6k this month and closed 4 clients: a $1,500 CAC."],
+["LTV","Lifetime Value","dad","The total revenue a customer brings over the whole relationship with the company.","A $2k-a-month client who stays 18 months has an LTV of $36k."],
+["Churn","","dad","The cancellation rate: the share of customers or revenue lost over a period.","We lost 2 of 40 subscribers this month: 5% churn."],
+["MRR","Monthly Recurring Revenue","dad","The sum of everything that comes in every month from subscriptions and fixed contracts.","With 12 clients on monthly retainers, MRR reached $30k."],
+["ARR","Annual Recurring Revenue","dad","Recurring revenue over a year. Usually MRR times 12.","$30k of MRR equals $360k of ARR."],
+["NPS","Net Promoter Score","dad","A satisfaction metric based on the question \"from 0 to 10, how likely are you to recommend us?\". It's the share of promoters minus the share of detractors.","With 70% promoters and 10% detractors, the NPS is 60."],
+["Conversion rate","","dad","The share of people who move from one stage to the next, like visitor to lead or proposal to contract.","Out of 50 proposals, we closed 15: a 30% conversion rate."],
+["Retention","","dad","How well a business keeps its customers over time. The opposite of churn.","Twelve-month retention is 80%: eight out of ten clients renew."],
+["Cohort","","dad","A group of customers who started in the same period, followed over time to compare behavior.","The January cohort canceled less than the March one, which came from a promo."],
+["CTR","Click-Through Rate","dad","The share of people who saw an ad or link and clicked it.","10,000 impressions and 150 clicks: a 1.5% CTR."],
+["CPM","Cost per Mille (thousand impressions)","dad","What it costs to show an ad a thousand times. Used to compare the cost of reach across campaigns.","On Reels the CPM was $9; in the feed, $14."],
+["CPC","Cost per Click","dad","The average amount paid for each click on an ad.","We spent $300 and got 600 clicks: a $0.50 CPC."],
+["CPL","Cost per Lead","dad","The average amount spent to generate each lead.","The e-book campaign had a $4 CPL."],
+["North Star Metric","","dad","The main metric that best captures the value delivered to customers and guides the team's decisions.","The Bible app's North Star is reading days per user."],
+["Dashboard","","dad","A panel that brings the key metrics together in one visual, up-to-date place.","Every Monday the team opens the dashboard with sales, leads and churn."],
+["A/B test","","dad","An experiment that shows two versions to similar audiences to find out which performs better.","In the A/B test, the headline with a number got 40% more clicks."],
+["Benchmark","","dad","A market reference value used to compare a result.","The industry benchmark for email open rate is 21%; we're at 34%."],
+["Engagement","","dad","How much an audience interacts with content: likes, comments, shares and saves.","The educational carousel got twice the saves: higher-quality engagement."],
+["Amortization","","fin","Paying off a loan's principal bit by bit, separate from the interest. It's also spreading the cost of an intangible asset over the years.","Of the 24 installments, the first pays down only $300 of the loan: the rest is interest."],
+["Cost of capital","","fin","The minimum return an investment must deliver to be worth it, given what lenders' and owners' money costs.","If the loan costs 2% a month, a project returning 1.5% a month destroys value."],
+["Dividend yield","","fin","What a stock paid in dividends over the last 12 months divided by its price. It shows the income the stock generates.","A $40 stock that paid $2.80 this year: a 7% dividend yield."],
+["Overhead","","fin","Indirect costs that keep the company running but aren't tied to a specific project or product: rent, software, accounting.","The studio's overhead is $9k a month, so every project has to help pay it."],
+["Budget","","fin","How much money is set aside for an area, project or period, and the limit not to exceed.","December's media budget is $15k; anything beyond needs approval."],
+["Barter","","fin","Trading goods or services with no money involved. For tax purposes, it still counts as revenue and cost.","We designed the restaurant's identity in exchange for six months of team lunches."],
+["Private equity","","fin","Funds that buy significant stakes in mature companies outside the stock market, to improve management and sell for more later.","A private equity fund bought 60% of the gym chain and replaced the whole leadership."],
+["Venture capital","VC","fin","Investment in high-growth startups in exchange for equity. Funds accept that many will fail because a few return enormously.","The startup raised $8M of venture capital in a Series A."],
+["IPO","Initial Public Offering","fin","When a company sells shares on the stock exchange for the first time and becomes publicly traded.","After the IPO, the company started reporting results to the market every quarter."],
+["Sweat equity","","fin","A stake in the company earned with work instead of money.","The tech co-founder got 15% in sweat equity: he built the product unpaid for the first year."],
+["Cash flow statement","","fin","A financial report showing where money came from and where it went in a period: operations, investing and financing.","The cash flow statement showed the profit was real, but the cash went into equipment."],
+["Sole proprietorship","","fin","The simplest way to run a business on your own: one owner, light paperwork, and business income taxed as personal income.","She started as a sole proprietor and incorporated once revenue outgrew it."],
+["Service tax","","fin","A tax charged on providing services. Rates vary by city, country and type of service.","On a $10k design invoice, the local service tax came to $200."],
+["Contribution margin","","fin","What's left from each sale after paying its variable costs. It's what helps cover fixed costs and produce profit.","Each $100 kit has $40 of variable cost: a $60 contribution margin."],
+["AIDA","Attention, Interest, Desire, Action","mkt","A classic model of the stages a sales message has to go through: grab attention, build interest, create desire and drive action.","The ad opens with a question (attention), shows the result (interest and desire) and ends with the button (action)."],
+["Brand persona","","mkt","The brand's personality described as if it were a person: how it talks, what it values, its humor and what it would never say.","The brand persona is a calm, direct mentor: no slang and no exclamation points."],
+["Rebranding","","mkt","Reworking a brand's name, visual identity, positioning or all of them, to change how it's perceived.","After the rebrand, the church started speaking to young people without losing its warmth."],
+["Omnichannel","","mkt","A strategy where every channel (store, website, messaging, social) works together and the customer picks up the conversation where they left off.","The customer started on Instagram, finished on WhatsApp and picked up in store without repeating a thing."],
+["Storytelling","","mkt","Using a story to get a message across: a character, a conflict and a transformation hold attention better than a list of benefits.","Instead of listing the service, the video shows the client before and after the new brand."],
+["Referral program","Member get member","mkt","A program where a current customer brings in a new one and both get a perk.","Refer a friend and you both get a free month: 30% of new clients came that way."],
+["CPA","Cost per Acquisition","mkt","The average cost of each conversion in a campaign: a sale, a sign-up or a subscription.","The campaign spent $3k and drove 60 sales: a $50 CPA."],
+["CPV","Cost per View","mkt","The average amount paid for each view of a video ad.","At a $0.04 CPV, a thousand video views cost $40."],
+["D2C","Direct to Consumer","mkt","When a brand sells straight to the end customer, with no stores or distributors in between.","The coffee brand left supermarkets and started selling subscriptions on its own site."],
+["Marketplace","","mkt","A platform that brings many sellers together in one place and takes a commission on each sale.","Selling on the marketplace brought volume, but the 16% fee forced us to rethink prices."],
+["Empathy map","","mkt","A tool for understanding customers: what they think, feel, see, hear, say and do, plus their pains and gains.","The empathy map showed the pastor is afraid of looking salesy on social media."],
+["Pageview","","mkt","Each time a page on a website loads. It shows traffic volume, not how many different people came.","The blog had 20,000 pageviews but only 6,000 unique visitors."],
+["PR","Public Relations","mkt","Building a brand's reputation with the press and the public, without paying for media.","An unpaid story in the local paper brought more clients than a month of ads."],
+["BATNA","Best Alternative to a Negotiated Agreement","ven","Your best option if the negotiation falls through. The better it is, the more leverage you have.","With another approved offer in hand, our BATNA was strong and we turned down the discount."],
+["Challenger sale","","ven","A sales method where the seller teaches the customer something new, challenges how they see the problem and leads the conversation.","Instead of asking what they wanted, we showed them the old site was losing 40% of inquiries."],
+["SPIN selling","Situation, Problem, Implication, Need-payoff","ven","A four-stage questioning technique that leads customers to see for themselves how big the problem is and what the solution is worth.","After we asked what each half-empty event cost them, the client asked for the proposal."],
+["Social selling","","ven","Using social media to build relationships and authority with potential customers before selling.","Weekly LinkedIn posts led to three meetings with zero cold outreach."],
+["Bundle","","ven","A package of products or services sold together for less than they'd cost separately.","Logo, website and social in one package cost 20% less than buying each on its own."],
+["Tying","Tied selling","ven","Making the sale of one product conditional on buying another. Many consumer protection laws ban it.","Requiring clients to buy our hosting to get the website would be tying."],
+["Repeat purchase","","ven","When a customer comes back and buys again. The repeat purchase rate shows whether the product and the experience build loyalty.","40% of customers buy again within 60 days, so the focus shifted to retention."],
+["Win-win","","ven","A negotiation where both sides come out better than they went in, instead of one winning at the other's expense.","We gave longer payment terms and the client signed a one-year contract: win-win."],
+["Value-based pricing","","ven","Setting the price by the value the solution creates for the customer, not just by cost or hours worked.","The new brand will help the client double their average sale, so the price reflects that, not the 40 hours."],
+["OTE","On-Target Earnings","ven","A salesperson's total pay if they hit 100% of quota: base salary plus expected commission.","The SDR's OTE is $60k: $35k base and $25k variable at quota."],
+["B2B and B2C","Business to Business / Business to Consumer","ven","B2B is one company selling to another; B2C is selling directly to individual consumers.","The agency is B2B: it sells to companies, even if the final post speaks to consumers."],
+["B2B2C","Business to Business to Consumer","ven","A model where a company sells to another company, which delivers the product to the end consumer.","The devotional app is sold to churches, which offer it to their members: B2B2C."],
+["Customer success","","ven","The team that follows customers after the sale to make sure they get the expected result, renew and refer others.","Customer success calls on day 30 to check the client is using every feature."],
+["Role-play","","ven","A practice run of a sales or support conversation, with someone playing the customer.","Before the big meeting, we role-played the five most likely objections."],
+["BHAG","Big Hairy Audacious Goal","est","A big, bold, long-term goal (10 to 30 years) that gives the whole company direction and energy.","Our BHAG: be the reference in church branding across Latin America by 2040."],
+["Core business","","est","The company's main business: what it does best and what creates most of its value.","We stopped running events to focus on our core business: visual identity."],
+["Black swan","","est","A rare, unpredictable, high-impact event that looks obvious in hindsight.","The pandemic was a black swan for anyone living off in-person events."],
+["VUCA","Volatile, Uncertain, Complex, Ambiguous","est","A term for an unstable business environment that changes fast and is hard to predict.","In a VUCA world, planning the whole year with no quarterly review is risky."],
+["BANI","Brittle, Anxious, Non-linear, Incomprehensible","est","An evolution of VUCA: a world where things break easily, cause anxiety and defy simple cause and effect.","With algorithms changing every week, social media is a portrait of a BANI world."],
+["Red ocean","","est","A crowded market where everyone fights for the same customers and competition happens mostly on price.","Cheap logos are a red ocean: someone will always charge less."],
+["Strategic alliance","","est","A partnership where companies join forces toward a goal while each stays independent.","The alliance with a video production house lets us sell complete campaigns."],
+["Strategic alignment","","est","When goals, projects and decisions across every area point to the same company strategy.","Without strategic alignment, sales kept selling websites while production wanted to focus on branding."],
+["Business Model Canvas","BMC","est","A one-page board with the nine building blocks of a business model: customers, value proposition, channels, revenue, costs and more.","In one afternoon, the Business Model Canvas showed we lacked a clear acquisition channel."],
+["Spin-off","","est","A new company born from a unit or project of an existing company, which then runs on its own.","The in-house design course became a spin-off with its own brand and team."],
+["Open innovation","","est","Innovating with ideas and partners from outside the company (startups, universities, customers), not just the internal team.","The bank launched a challenge for startups to fix its customer service queue."],
+["Skin in the game","","est","Having something to lose on the outcome. People who risk their own money or reputation tend to decide more carefully.","The consultant agreed to get part of his fee only if the target was hit: skin in the game."],
+["Triple bottom line","TBL","est","The idea of measuring a company's success on three fronts: profit, people and planet.","Under the triple bottom line, the print shop also tracks recycled paper and team well-being."],
+["Intellectual property","IP","est","Rights over creations of the mind: trademarks, patents, copyrights and designs. They protect creators against copying.","Registering the trademark gives the client exclusive use of the name in their industry."],
+["Time to market","","est","The time between a product idea and the moment it reaches the market. The shorter it is, the faster you learn and earn.","Ready-made templates cut the course's time to market from 4 months to 5 weeks."],
+["OODA loop","Observe, Orient, Decide, Act","est","A four-step decision model repeated quickly. Whoever cycles through it faster than the competition gains the edge.","Every Monday: we look at the ad numbers, understand what changed, decide the tweak and ship the new version."],
+["Roadmap","","est","A visual plan of a product's or project's upcoming deliverables over time, in order of priority.","The app roadmap has dark mode in March and notifications in May."],
+["5S","","ges","A Japanese organization method with five principles: sort, set in order, shine, standardize and sustain.","We applied 5S to the server folders: every client has the same file structure."],
+["5W2H","","ges","A checklist for planning an action: what, why, where, when, who, how and how much.","The launch 5W2H made it clear who posts, on which day and with what budget."],
+["Span of control","","ges","How many people report directly to the same manager. Too many and they can't keep up; too few and you get extra layers.","With 14 direct reports, the director's span of control got too wide."],
+["Performance review","","ges","A periodic assessment of how each person is delivering, based on agreed goals and behaviors.","In the half-year performance review, each designer is rated on deadlines, quality and autonomy."],
+["IDP","Individual Development Plan","ges","A plan with a person's growth goals, the actions to get there and the deadlines.","Her IDP includes leading a project on her own and taking a motion course by June."],
+["Daily stand-up","","ges","A short daily meeting (up to 15 minutes) where everyone says what they did, what's next and what's blocking them.","At the stand-up, the copywriter said he was still waiting for the client's photos."],
+["Scrum","","ges","An agile framework that organizes work into short sprints, with defined roles (product owner, scrum master, team) and fixed meetings.","With Scrum, the website is delivered in parts every two weeks for the client to approve."],
+["Squad","","ges","A small cross-functional team with the autonomy to own a goal or part of the product end to end.","The launch squad has a designer, a copywriter, a video editor and a media buyer."],
+["Agile","","ges","Working in short cycles, delivering usable pieces and adjusting the plan with customer feedback.","Instead of showing the finished site in three months, we show a new part every week."],
+["Design thinking","","ges","A problem-solving approach that starts from people's real needs: empathize, define, ideate, prototype and test.","Before designing the app, we interviewed ten church members about their routine."],
+["Design sprint","","ges","A five-day process to go from a problem to a prototype tested with real users.","On the design sprint's Friday, five clients tested the prototype."],
+["RACI matrix","Responsible, Accountable, Consulted, Informed","ges","A table that defines, for each task, who does it, who approves it, who gets consulted and who just needs to know.","The RACI matrix ended the debate over who signs off the final artwork: the art director."],
+["Ownership","","ges","Treating a result as your own: solving, flagging and following up without waiting to be told.","She caught the error in the print file and fixed it before it went to press: that's ownership."],
+["Soft skills","","ges","Behavioral skills like communication, empathy, organization and teamwork.","He's great in Photoshop but needs stronger soft skills to handle clients."],
+["Mentoring","","ges","A relationship where someone more experienced guides another person's career or business growth.","Monthly mentoring helped the junior designer present her own proposals to clients."],
+["Company culture","","ges","The values, beliefs and behaviors that define how things really get done inside a company.","In our culture, making a mistake and flagging it early beats hiding it."],
+["Board","Board of directors","ges","A group of directors who guide and oversee the executive team on the company's strategic decisions.","The board approved the new branch but asked for a cash plan first."],
+["Outsourcing","","ges","Hiring another company to handle an activity that isn't the core of the business.","We outsource accounting and printing to focus on creative work."],
+["Six Sigma","","ges","A process improvement method that uses data and statistics to reduce errors and variation.","With Six Sigma, the print shop cut color errors from 5% to under 1% of orders."],
+["BAU","Business as Usual","ges","The day-to-day work that keeps operations running, as opposed to special projects or change.","With BAU eating 90% of the week, there's little time left for the new project."],
+["SOP","Standard Operating Procedure","ges","A step-by-step document for a repetitive task, so anyone can do it the same way.","Since we wrote the file-prep SOP, nothing goes to print without bleed."],
+["STAR method","Situation, Task, Action, Result","ges","A way to answer interview questions or give feedback by describing the situation, the task, the action taken and the result.","Using the STAR method, she told the story of the tight deadline, what she did and the client who renewed."],
+["Feedforward","","ges","Future-focused guidance: instead of dwelling on what went wrong, it suggests what to do next time.","Instead of criticizing the presentation, the lead gave feedforward: open with the result next time."],
+["Accelerator","","sta","A program that supports early-stage startups for a few months with mentoring, connections and sometimes funding, in exchange for equity.","After three months in the accelerator, the startup left with five customers and an investor."],
+["Incubator","","sta","An organization that hosts newborn companies, offering space, infrastructure and guidance for longer than an accelerator.","The university incubator provided an office, internet and legal advice in the first year."],
+["Acqui-hire","","sta","Buying a company mainly to hire its team, not for its product.","Big Tech bought the startup, shut down the app and kept the eight engineers: an acqui-hire."],
+["Corporate venture capital","CVC","sta","When a large company invests in startups to innovate, gain access to technology or open new markets.","The pharmacy chain's corporate venture arm invested in a healthtech."],
+["Crowdfunding","","sta","Raising money for a project from many people each chipping in a little, usually through an online platform.","The book was printed through crowdfunding: 600 backers paid before it existed."],
+["Deal flow","","sta","The stream of investment opportunities that reaches an investor or fund.","The fund sees a deal flow of 300 startups a month and invests in two."],
+["Proof of concept","PoC","sta","A small test to show an idea or technology works in practice before investing for real.","The proof of concept showed the chatbot handled 70% of questions on its own."],
+["Product-led growth","PLG","sta","A strategy where the product itself is the main engine of acquisition and sales, usually with free use before buying.","The app grows through product-led growth: free users invite their team and end up subscribing."],
+["Customer development","","sta","Validating business assumptions by talking to real customers before building the whole product.","Twenty customer development interviews showed the problem was price, not design."],
+["Startup","","sta","A young company searching for a repeatable, scalable business model under a lot of uncertainty.","Size doesn't make a startup: searching for a model that grows fast does."],
+["ARPU","Average Revenue Per User","dad","Average revenue per user or customer over a period. Total revenue divided by the number of customers.","$50k of revenue from 500 subscribers: an ARPU of $100 a month."],
+["DAU/MAU","Daily / Monthly Active Users","dad","Active users per day and per month. DAU ÷ MAU shows how much the product becomes a habit.","With 3,000 DAU and 10,000 MAU, 30% of users open the app every day."],
+["CSAT","Customer Satisfaction Score","dad","A customer's satisfaction rating for a specific interaction, usually 1 to 5, right after support.","Support CSAT rose from 3.9 to 4.6 after the new response script."],
+["CES","Customer Effort Score","dad","Measures how much effort a customer needed to get something done. The less effort, the more likely they stay.","CES showed that changing the payment method on the site was way too hard."],
+["RFM analysis","Recency, Frequency, Monetary value","dad","A way to segment customers by how recently they bought, how often they buy and how much they spend.","RFM analysis singled out the top 80 customers for an exclusive holiday offer."],
+["Data-driven","","dad","Making decisions based on data and tests, not gut feeling or the loudest opinion in the room.","Being data-driven meant looking at the numbers and cutting the channel everyone loved but that didn't sell."],
+["Business intelligence","BI","dad","The tools and processes that bring a company's data together in dashboards and reports to support decisions.","The BI dashboard shows sales, margin and late payments per client, updated daily."],
+["Data storytelling","","dad","Presenting data as a story: the context, what the numbers show and what to do about it.","Instead of 20 charts, the report showed three numbers and the decision they call for."],
+["YTD","Year to Date","dad","The running total of a metric from January 1 to today.","YTD revenue is $480k, 12% above the same period last year."],
+["MTD","Month to Date","dad","The running total of a metric from the first day of the month to today.","On the 15th, MTD sales already hit 60% of the monthly target."],
+["Cart abandonment","","dad","The share of people who add products to an online cart and leave without buying.","With 70% cart abandonment, a reminder email brought back 8% of those carts."],
+["AHT","Average Handle Time","dad","The average time it takes to handle and resolve each customer contact.","With saved replies on WhatsApp, AHT dropped from 12 to 5 minutes."],
+["Generative AI","GenAI","tec","Artificial intelligence that creates new content, like text, images, video or code, from a request in plain language.","Generative AI drafts ten caption options in seconds; the copywriter picks the best one and polishes it."],
+["Prompt","","tec","The instruction you write for an AI. The clearer the context, format and goal, the better the answer.","A good prompt says who the text is for, the tone, the length, and gives an example."],
+["Machine learning","ML","tec","A field of AI where systems learn patterns from data instead of being programmed rule by rule.","The store's machine learning model learned which customers are likely to buy again."],
+["API","Application Programming Interface","tec","A doorway that lets one system talk to another and exchange data automatically.","Through the bank's API, the system marks paid invoices without anyone typing a thing."],
+["RPA","Robotic Process Automation","tec","Software robots that repeat manual tasks across systems, like copying data, filling in forms and generating reports.","An RPA bot now issues the month's 200 invoices that the team used to type by hand."],
+["RAG","Retrieval-Augmented Generation","tec","A technique where the AI looks things up in a document base before answering, so it uses current, company-specific information.","With RAG, the assistant answers customer questions using the product's actual manual."],
+["Open source","","tec","Software whose code is public, so anyone can use, study, modify and share it.","Blender is open source: the studio uses it without paying for a license."],
+["Cloud computing","","tec","Using servers, storage and software over the internet and paying for what you use, instead of running your own machines.","Client files live in the cloud and the team can reach them from anywhere."]
+];
+
+const $=s=>document.querySelector(s);
+const G=window.glos;
+/* ---------- idioma: vem do sistema e pode ser trocado no menu (PT-BR / EN) ---------- */
+let EN=false,LOC="pt-BR";
+const tr=(pt,en)=>EN?en:pt;
+const CAT_PT=CAT,CAT_EN={fin:"Finance",mkt:"Marketing",ven:"Sales",est:"Strategy",ges:"Management",sta:"Startups",dad:"Metrics",tec:"Technology"};
+T.forEach((t,i)=>t.x=i);
+const V=t=>EN&&typeof T_EN!=="undefined"?T_EN[t.x]:t;   /* o que aparece; a chave salva é sempre o nome em português */
+const STATIC=[
+  ["title","textContent","Chief · Vocabulário de negócios","Chief · Business vocabulary"],
+  ["#menu","aria-label","Menu: horário e termos salvos","Menu: time and saved terms"],
+  ["#home","aria-label","Voltar para hoje","Back to today"],
+  ["#pd","aria-label","Dias","Days"],
+  [".w1 h3","textContent","Dias cumpridos","Days done"],
+  ["#week","aria-label","Semana","Week"],
+  [".w2 h3","textContent","Salvos","Saved"],
+  ["#list","aria-label","Ver termos salvos","See saved terms"],
+  ["#close","aria-label","Fechar","Close"],
+  ["#veil .lbl","textContent","Horário","Time"],
+  ["#when","textContent","Alterar","Change"],
+  ["#lgl","textContent","Idioma","Language"],
+  ["#lgt","textContent","Português","English"],
+  ["#lgb","textContent","English","Português"],
+  ["#desat","textContent","Desativar ou desinstalar","Turn off or uninstall"],
+  ["#adt","textContent","Vai deixar o Chief?","Leaving Chief?"],
+  ['#adeus [data-passo="1"] .lead',"textContent","Se precisar de um tempo, dá para só pausar: o Chief para de aparecer e o seu progresso fica guardado.","If you need a break, you can just pause: Chief stops showing up and your progress is kept."],
+  ["#ad-desinst","textContent","Desinstalar","Uninstall"],
+  ["#ad-fica","textContent","Cancelar","Cancel"],
+  ['#adeus [data-passo="2"] h3',"textContent","Desinstalar mesmo?","Really uninstall?"],
+  ["#ad-sim","textContent","Desinstalar","Uninstall"],
+  ["#ad-volta","textContent","Voltar","Back"],
+  ['#adeus [data-passo="3"] h3',"textContent","Até logo","See you"],
+  ["#ad-fim","textContent","O Chief agradece por aprender com ele. O app vai fechar e se desinstalar.","Chief thanks you for learning with him. The app will close and uninstall itself."],
+  ["#sut","textContent","Que horas é o seu termo?","What time is your term?"],
+  ["#tminus","aria-label","15 minutos antes","15 minutes earlier"],
+  ["#tplus","aria-label","15 minutos depois","15 minutes later"]];
+function applyStatic(){document.documentElement.lang=EN?"en":"pt-BR";
+  STATIC.forEach(([q,p,pt,en])=>{const el=document.querySelector(q);if(!el)return;const v=EN?en:pt;if(p==="textContent")el.textContent=v;else el.setAttribute(p,v)});
+  const sl=document.querySelector(".so-app .lbl");if(sl)sl.textContent="Chief";
+  $(".setup .lead").textContent=CEL?tr("Todo dia, nesse horário, o Chief te chama com um termo novo. É só tocar no aviso.","Every day at this time, Chief calls you with a new term. Just tap the alert.")
+    :tr("Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.","Every day at this time, Chief shows up in the corner of the screen with a new term. Just click him.")}
+function setLang(l){EN=l==="en";LOC=EN?"en-US":"pt-BR";Object.keys(CAT).forEach(k=>CAT[k]=(EN?CAT_EN:CAT_PT0)[k]);applyStatic()}
+const CAT_PT0={...CAT};
+/* celular: a ponte (celular/ponte.js) faz o papel do Electron, mas a tela é a de um app de celular */
+const CEL=document.documentElement.classList.contains("cel");
+if(G&&!CEL)document.documentElement.classList.add("el");
+const N=T.length,DAYS=7;
+let ls={};try{ls=JSON.parse(localStorage.getItem("termo")||"{}")||{}}catch(e){}
+ls.got=ls.got&&typeof ls.got==="object"?ls.got:{};ls.saved=Array.isArray(ls.saved)?ls.saved:[];
+const save=()=>{try{localStorage.setItem("termo",JSON.stringify(ls))}catch(e){}};
+setLang(ls.lang==="en"||ls.lang==="pt"?ls.lang:(/^pt/i.test(navigator.language||"pt")?"pt":"en"));
+
+/* ---------- temas ---------- */
+/* um tema só: claro (pedido em 07/12/2026) */
+const THEMES={
+  claro:{n:"Claro",light:1,c:["#ffffff","#fafafa","#f2f2f3","#e6e6e8","#d9d9dc"],g:"255,255,255",s:"0,0,0",w1:"0,0,0",w2:"0,0,0",ink:"#111111"}};
+const theme=()=>"claro";
+function applyTheme(){const t=THEMES[theme()],r=document.documentElement.style;document.documentElement.dataset.mode=t.light?"light":"dark";
+  t.c.forEach((c,k)=>r.setProperty("--c"+(k+1),c));r.setProperty("--glow",t.g);r.setProperty("--sh",t.s);r.setProperty("--w1",t.w1);r.setProperty("--w2",t.w2);
+  if(window.glos&&window.glos.theme)window.glos.theme({a:t.c[0],b:t.c[2],c:t.c[4],g:t.g,ink:t.ink||"#fff"})}
+applyTheme();
+
+/* ordem fixa e embaralhada; o dia vira às 8h */
+let a=20261206;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const perm=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+const termDay=(off=0)=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);const d=new Date(Date.now()-(h*60+m)*6e4);d.setDate(d.getDate()+off);return d};
+const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const mins=()=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);return h*60+m};
+const keyOf=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const dayNum=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const idxOf=d=>perm[((dayNum(d)%N)+N)%N];
+const cap=s=>s.replace(/^./,c=>c.toUpperCase());
+const wday=d=>cap(d.toLocaleDateString(LOC,{weekday:"long"})).split("-")[0];
+if(!ls.start){ls.start=dayNum(termDay());save()}
+
+/* ---------- superelipse (a curva contínua dos ícones da Apple) ---------- */
+function sqPath(w,h,r,n){
+  r=Math.min(r,w/2,h/2);const k=22,e=2/n,pts=[];
+  const C=[[w-r,r,1,-1],[w-r,h-r,1,1],[r,h-r,-1,1],[r,r,-1,-1]];
+  C.forEach(([cx,cy,sx,sy],q)=>{for(let i=0;i<=k;i++){let t=i/k*Math.PI/2;if(q%2===0)t=Math.PI/2-t;
+    const x=cx+sx*r*Math.pow(Math.cos(t),e),y=cy+sy*r*Math.pow(Math.sin(t),e);pts.push(x.toFixed(1)+" "+y.toFixed(1))}});
+  return "M"+pts.join("L")+"Z"}
+let gid=0;
+const ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+  const d=sqPath(w,h,Math.min(w,h)*(+el.dataset.sq||.36),4.2);el.style.clipPath=`path("${d}")`;
+  const s=el.querySelector(":scope>.rim");s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.querySelector("path").setAttribute("d",d)}));
+function makeSq(el){const id="r"+(gid++);
+  el.insertAdjacentHTML("beforeend",`<svg class="rim" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset=".66" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".32"/></linearGradient></defs>
+    <path fill="none" stroke="url(#${id})" stroke-width="2"/></svg>`);ro.observe(el)}
+document.querySelectorAll(".sq").forEach(makeSq);
+
+const ICON={
+  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>',
+  thumb:'<svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7zm0 0l4-7.2a1.8 1.8 0 0 1 3.3 1.3L13.5 10h5.1a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.3 20H7"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mark:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>'};
+
+/* ---------- pilha: hoje na frente, dias anteriores atrás ---------- */
+let off=0,todayKey="";
+const termOf=o=>T[idxOf(termDay(o))];
+const cardOf=o=>document.querySelector(`.card[data-o="${o}"]`);
+function buildStack(){
+  todayKey=keyOf(termDay());
+  const st=$("#stack");st.textContent="";
+  for(let k=0;k<DAYS;k++){
+    const o=-k,d=termDay(o),t=T[idxOf(d)],n=dayNum(d)-ls.start+1;
+    const c=document.createElement("section");c.className="card sq";c.dataset.o=o;c.dataset.sq=".36";
+    c.innerHTML=`<div class="ctop"><span class="chip lg"></span><span class="cnt"></span></div>
+      <div class="head"><h1></h1><div class="sub"></div></div>
+      <div class="dots"></div>
+      <div class="txt"><div class="defb"><b>${tr("O que é","What it is")}</b><p class="def"></p></div><div class="exb"><b>${tr("Na prática","In practice")}</b><p class="ex"></p></div></div>
+      <div class="bar lg">
+        <button class="rb cp" aria-label="${tr("Copiar definição","Copy definition")}">${ICON.copy}</button>
+        <button class="got white" aria-pressed="false"><span></span></button>
+        <button class="rb sv" aria-pressed="false">${ICON.mark}</button>
+      </div>`;
+    c.querySelector(".chip").textContent=CAT[t[2]];
+    c.querySelector(".cnt").textContent=n>=1?tr("Dia ","Day ")+n:"";
+    const v=V(t),h=c.querySelector("h1");h.textContent=v[0];if(v[0].length>15)h.className="s";
+    const sb=c.querySelector(".sub");sb.textContent=v[1];sb.hidden=!v[1];
+    c.querySelector(".def").textContent=v[3];c.querySelector(".ex").textContent=v[4];
+    c.querySelector(".cp").onclick=()=>copy(t);
+    c.querySelector(".got").onclick=()=>{if(ls.got[t[0]])delete ls.got[t[0]];else{ls.got[t[0]]=1;G&&G.ok&&G.ok()}save();refresh()};
+    c.querySelector(".sv").onclick=()=>{const v=ls.saved.includes(t[0]);ls.saved=v?ls.saved.filter(x=>x!==t[0]):[t[0],...ls.saved];save();refresh();toast(v?tr("Removido dos salvos","Removed from saved"):tr("Termo salvo","Term saved"))};
+    st.append(c);makeSq(c);
+  }
+  $("#pd").innerHTML=Array.from({length:DAYS},(_,k)=>`<button data-o="${-k}" aria-label="${k===0?tr("Hoje","Today"):k===1?tr("Ontem","Yesterday"):tr("Há "+k+" dias",k+" days ago")}"></button>`).join("");
+  off=1;refresh();setDay(0,false);fit();document.fonts.ready.then(fit);
+}
+function fit(){document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3");c.style.removeProperty("--gap");const x=c.querySelector(".txt");
+  for(const f of ["f1","f2","f3"]){if(x.scrollHeight<=x.clientHeight+1)break;c.classList.add(f)}
+  // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Na prática" (até 22px)
+  const e=c.querySelector(".exb"),sobra=x.clientHeight-(e.offsetTop+e.offsetHeight-x.offsetTop);if(sobra>2)c.style.setProperty("--gap",Math.min(22,Math.round(sobra/2))+"px")})}
+addEventListener("resize",fit);
+function layout(){document.querySelectorAll(".card").forEach(c=>{const d=Math.min(3,off-(+c.dataset.o));c.dataset.d=d;c.setAttribute("aria-hidden",d!==0);
+  c.querySelectorAll("button").forEach(b=>b.tabIndex=d===0?0:-1)})}
+function refresh(){
+  document.querySelectorAll(".card").forEach(c=>{const t=termOf(+c.dataset.o),g=!!ls.got[t[0]],s=ls.saved.includes(t[0]);
+    const b=c.querySelector(".got");b.setAttribute("aria-pressed",g);b.innerHTML=(g?tr("Entendido","Got it!"):tr("Entendi","Got it"))+(g?ICON.check:ICON.thumb);
+    const v=c.querySelector(".sv");v.setAttribute("aria-pressed",s);v.setAttribute("aria-label",s?tr("Remover dos salvos","Remove from saved"):tr("Salvar termo","Save term"))});
+  /* dias cumpridos: semana atual, de segunda a domingo */
+  const today=termDay(),dow=(today.getDay()+6)%7;
+  $("#week").innerHTML=(EN?["M","T","W","T","F","S","S"]:["S","T","Q","Q","S","S","D"]).map((l,k)=>{const o=k-dow,t=termOf(o);
+    const cls=["wk",o>0?"future":"",o===0?"today":"",o<=0&&ls.got[t[0]]?"done":""].join(" ");
+    return `<span class="${cls}" title="${termDay(o).toLocaleDateString(LOC,{weekday:"long",day:"numeric"})}">${l}</span>`}).join("");
+  $("#gn").textContent=Object.keys(ls.got).length;
+  $("#sn").textContent=ls.saved.length;$("#nb").textContent=ls.saved.length||"";
+  if(G&&G.badge)G.badge(!ls.got[termOf(0)[0]]);
+  enviarHumor();
+}
+/* ---------- humor do mascote ----------
+   sobe com dias seguidos de Entendi (3+ feliz e dourado, 7+ radiante) e cai com dias
+   inteiros sem abrir o termo (2+ tristinho, 4+ triste, 7+ abandonado) */
+const diaDe=k=>{const p=String(k||"").split("-").map(Number);return p.length===3&&p.every(n=>n>0)?dayNum(new Date(p[0],p[1]-1,p[2])):null};
+function sequencia(){let o=ls.got[termOf(0)[0]]?0:-1,n=0;
+  while(n<366&&dayNum(termDay(o))>=ls.start&&ls.got[termOf(o)[0]]){n++;o--}return n}
+function humorAtual(){
+  const hoje=dayNum(termDay()),seq=sequencia();
+  const visto=ls.seenDay??diaDe(ls.seen)??ls.start;
+  const perdidos=Math.max(0,hoje-visto-1);
+  const h=perdidos>=7?"abandonado":perdidos>=4?"triste":perdidos>=2?"tristinho":seq>=7?"radiante":seq>=3?"feliz":"normal";
+  return {h,seq,perdidos}}
+function enviarHumor(){const m=humorAtual();
+  document.documentElement.classList.toggle("ouro",m.seq>=3);
+  $("#selo span").textContent=m.seq+tr(" seguidos"," in a row");$("#selo").title=m.seq+tr(" dias seguidos com Entendi"," days in a row with Got it");
+  if(G&&G.humor)G.humor(m)}
+function setDay(o,anim){
+  o=Math.max(-(DAYS-1),Math.min(0,o));
+  const changed=o!==off;off=o;const d=termDay(o);layout();
+  $("#dd").textContent="";$("#dd").append(o===0?tr("Hoje","Today"):o===-1?tr("Ontem","Yesterday"):wday(d));
+  const sm=document.createElement("small");sm.textContent=d.toLocaleDateString(LOC,{day:"numeric",month:"long"});$("#dd").append(sm);
+  $("#home").disabled=o===0;
+  document.querySelectorAll("#pd button").forEach(b=>b.setAttribute("aria-current",+b.dataset.o===o));
+  $("#hint").textContent=o===0?((new Date().getHours()*60+new Date().getMinutes())<mins()?tr("Novo termo hoje às ","New term today at "):tr("Novo termo amanhã às ","New term tomorrow at "))+(ls.time||"08:00")+(ls.nav?"":tr(" · jogue para baixo"," · swipe down")):o===-(DAYS-1)?tr("Últimos 7 dias","Last 7 days"):ls.nav?"":tr("Jogue para cima para voltar","Swipe up to go back");
+  if(anim&&changed&&!ls.nav){ls.nav=1;save()}
+  if(anim&&changed)blurIn(o,120);
+  return changed;
+}
+function blurIn(o,delay=0){const h=cardOf(o)?.querySelector(".head");if(!h)return;h.classList.remove("in");void h.offsetWidth;h.style.animationDelay=delay+"ms";h.classList.add("in")}
+const go=o=>setDay(o,true);
+const older=()=>go(off-1),newer=()=>go(off+1);
+
+/* roda do mouse / trackpad: o gesto para baixo joga o cartão para baixo (dia anterior) */
+let acc=0,lockUntil=0,lastWheel=0;
+addEventListener("wheel",e=>{
+  if($("#veil").classList.contains("open")||$("#setup").classList.contains("open")||$("#adeus").classList.contains("open"))return;
+  e.preventDefault();const now=performance.now(),gap=now-lastWheel;lastWheel=now;
+  if(now<lockUntil){lockUntil=Math.max(lockUntil,now+90);return}   /* ignora a inércia do trackpad */
+  if(gap>250)acc=0;acc+=e.deltaY;
+  if(Math.abs(acc)>36){const moved=acc<0?setDay(off-1,true):setDay(off+1,true);acc=0;if(moved)lockUntil=now+620}
+},{passive:false});
+
+/* arrastar o cartão com o mouse ou o dedo */
+let dr=null;
+$("#stack").addEventListener("pointerdown",e=>{
+  const c=e.target.closest(".card");if(!c||c.dataset.d!=="0"||e.target.closest("button")||e.button!==0)return;
+  dr={y:e.clientY,c,n:cardOf(off+1),dy:0,id:e.pointerId};c.setPointerCapture(e.pointerId);
+});
+$("#stack").addEventListener("pointermove",e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.dy=e.clientY-dr.y;
+  if(Math.abs(dr.dy)<4)return;
+  dr.c.classList.add("drag");
+  if(dr.dy>0){dr.c.style.transform=`translateY(${dr.dy}px)`}
+  else if(dr.n){dr.n.classList.add("drag");dr.n.style.opacity=1;dr.n.style.transform=`translateY(calc(100% + 260px + ${dr.dy*2.2}px))`;dr.c.style.transform=`scale(${Math.max(.92,1+dr.dy/1200)})`}
+  else dr.c.style.transform=`translateY(${dr.dy/5}px)`;
+});
+const endDrag=()=>{if(!dr)return;const {c,n,dy}=dr;dr=null;
+  [c,n].forEach(x=>{if(!x)return;x.classList.remove("drag");x.style.transform="";x.style.opacity=""});
+  if(dy>80)older();else if(dy<-80)newer()};
+$("#stack").addEventListener("pointerup",endDrag);$("#stack").addEventListener("pointercancel",endDrag);
+$("#pd").onclick=e=>{const b=e.target.closest("[data-o]");if(b)go(+b.dataset.o)};
+$("#home").onclick=()=>go(0);
+
+/* ---------- copiar, menu (tema e salvos) ---------- */
+const toast=m=>{const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1600)};
+function copy(t){const v=V(t),s=`${v[0]}: ${v[3]}`;
+  const plain=()=>{const x=document.createElement("textarea");x.value=s;x.style.cssText="position:fixed;opacity:0";document.body.append(x);x.select();const ok=document.execCommand("copy");x.remove();return ok};
+  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast(tr("Definição copiada","Definition copied")),()=>toast(plain()?tr("Definição copiada","Definition copied"):tr("Não foi possível copiar","Couldn't copy")))}
+function renderThemes(){$("#wtxt").textContent=tr("Todo dia às ","Every day at ")+(ls.time||"08:00");paintPausa()}
+/* ---------- desativar: pausar o mascote ou desinstalar ---------- */
+let pausado=false;
+function paintPausa(){$("#ptxt").textContent=pausado?(CEL?tr("Pausado: sem aviso no horário","Paused: no alert at the set time"):tr("Pausado: não aparece mais","Paused: won't show up")):(CEL?tr("Avisa todo dia às ","Alerts every day at "):tr("Aparece todo dia às ","Shows up every day at "))+(ls.time||"08:00");$("#pausa").textContent=pausado?tr("Reativar","Resume"):tr("Pausar","Pause")}
+async function setPausa(on){if(!G||!G.desativar)return;const r=await G.desativar(on?"pausar":"reativar");pausado=!!on;paintPausa();toast(on?(CEL?tr("Aviso pausado. O termo continua aqui no app","Alert paused. The term is still here in the app"):tr("Chief pausado. O termo continua aqui no app","Chief paused. The term is still here in the app")):tr("O Chief volta amanhã no horário","Chief is back tomorrow at your time"))}
+function abrirAdeus(){closeSaved();$("#adeus").dataset.passo="1";
+  const d=Object.keys(ls.got).length,sv=ls.saved.length;
+  const perda=[d?(d===1?tr("1 dia cumprido","1 day done"):d+tr(" dias cumpridos"," days done")):"",sv?(sv===1?tr("1 termo salvo","1 saved term"):sv+tr(" termos salvos"," saved terms")):""].filter(Boolean).join(tr(" e "," and "));
+  $("#ad-perda").textContent=tr("O app sai do computador e apaga ","The app leaves your computer and erases ")+(perda||tr("o seu horário e o seu histórico","your time and your history"))+tr(". Isso não dá para desfazer.",". This can't be undone.");
+  $("#ad-pausa").textContent=pausado?tr("Manter pausado","Keep paused"):tr("Pausar o Chief","Pause Chief");
+  $("#adeus").classList.add("open");$("#ad-pausa").focus()}
+const fecharAdeus=()=>$("#adeus").classList.remove("open");
+$("#pausa").onclick=()=>setPausa(!pausado);
+$("#desat").onclick=abrirAdeus;
+$("#ad-fica").onclick=fecharAdeus;
+$("#ad-pausa").onclick=async()=>{if(!pausado)await setPausa(true);fecharAdeus()};
+$("#ad-desinst").onclick=()=>{$("#adeus").dataset.passo="2";$("#ad-sim").focus()};
+$("#ad-volta").onclick=()=>{$("#adeus").dataset.passo="1"};
+$("#ad-sim").onclick=async()=>{
+  if(!G||!G.desativar)return;
+  $("#ad-sim").disabled=true;
+  const r=await G.desativar("desinstalar");
+  $("#ad-sim").disabled=false;
+  if(!r||!r.ok){toast(r&&r.erro?r.erro:tr("Não foi possível desinstalar","Couldn't uninstall"));return}
+  if(r.teste){$("#ad-fim").textContent=tr("Modo de teste (rodando da pasta do projeto): nada foi apagado. No app instalado ele fecharia e se desinstalaria aqui.","Test mode (running from the project folder): nothing was erased. The installed app would close and uninstall here.");}
+  else{try{localStorage.clear()}catch(e){}}
+  $("#adeus").dataset.passo="3"};
+$("#adeus").onclick=e=>{if(e.target.id==="adeus"&&$("#adeus").dataset.passo!=="3")fecharAdeus()};
+if(G&&G.desativar)G.desativar("estado").then(r=>{pausado=!!(r&&r.pausado);paintPausa()});
+if(G&&G.onTelaAdeus)G.onTelaAdeus(abrirAdeus);
+function openSaved(focusList){
+  renderThemes();
+  const L=$("#items");L.textContent="";
+  const items=ls.saved.map(n=>T.find(t=>t[0]===n)).filter(Boolean);
+  $("#sl").textContent=items.length?tr("Salvos · ","Saved · ")+items.length:tr("Salvos","Saved");
+  if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent=tr("Nenhum termo salvo ainda. Toque no marcador do cartão para guardar um termo aqui.","No saved terms yet. Tap the bookmark on a card to keep a term here.");L.append(e)}
+  for(const t of items){const d=document.createElement("div");d.className="item";const b=document.createElement("b"),p1=document.createElement("p"),p2=document.createElement("p");
+    const v=V(t);b.textContent=v[0];p1.textContent=v[3];p2.textContent=v[4];d.append(b,p1,p2);L.append(d)}
+  $("#veil").classList.add("open");$("#close").focus();
+  if(focusList===true)requestAnimationFrame(()=>$("#sl").scrollIntoView({block:"start"}))}
+const closeSaved=()=>{$("#veil").classList.remove("open")};
+$("#lgb").onclick=()=>{ls.lang=EN?"pt":"en";save();setLang(ls.lang);const o=off;buildStack();setDay(o,false);openSaved();if(G&&G.tray)tray()};
+$("#menu").onclick=()=>openSaved();$("#list").onclick=()=>openSaved(true);$("#close").onclick=closeSaved;
+$("#veil").onclick=e=>{if(e.target.id==="veil")closeSaved()};
+document.addEventListener("keydown",e=>{
+  if($("#adeus").classList.contains("open")){if(e.key==="Escape"&&$("#adeus").dataset.passo!=="3")fecharAdeus();return}
+  if($("#setup").classList.contains("open")){if(e.key==="Escape"&&!firstRun())$("#setup").classList.remove("open");return}
+  if($("#veil").classList.contains("open")){if(e.key==="Escape")closeSaved();return}
+  if(e.key==="Escape"&&G){collapse();return}
+  if(e.key==="ArrowDown"){e.preventDefault();older()}if(e.key==="ArrowUp"){e.preventDefault();newer()}});
+
+buildStack();
+blurIn(0);
+
+/* ---------- horário do termo: escolhido na primeira entrada, trocado no menu ---------- */
+let tPick=480;
+function paintClock(){$("#tval").textContent=fmt(tPick);
+  $("#presets").innerHTML=[420,480,720,1080,1260].map(m=>`<button data-m="${m}" aria-pressed="${m===tPick}">${fmt(m)}</button>`).join("")}
+function openSetup(){tPick=mins();paintClock();$("#tok").textContent=ls.time?tr("Salvar","Save"):tr("Começar","Start");closeSaved();$("#setup").classList.add("open")}
+const firstRun=()=>!ls.time;
+$("#tminus").onclick=()=>{tPick=(tPick+1440-15)%1440;paintClock()};
+$("#tplus").onclick=()=>{tPick=(tPick+15)%1440;paintClock()};
+$("#presets").onclick=e=>{const b=e.target.closest("[data-m]");if(b){tPick=+b.dataset.m;paintClock()}};
+$("#tok").onclick=()=>{const was=!!ls.time;ls.time=fmt(tPick);ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay());save();$("#setup").classList.remove("open");
+  buildStack();blurIn(0);if(G)tray();toast(was?tr("Novo horário: ","New time: ")+ls.time:tr("Pronto. Amanhã às "+ls.time+" tem termo novo","Done. New term tomorrow at "+ls.time))};
+$("#setup").onclick=e=>{if(e.target.id==="setup"&&!firstRun())$("#setup").classList.remove("open")};
+$("#when").onclick=openSetup;
+if(firstRun())openSetup();
+
+/* ---------- app instalado: no horário o círculo surge; clicou, o app nasce dele ---------- */
+const app=$("#app");
+let closing=false;
+function collapse(){
+  if(!G||closing||app.classList.contains("closed"))return;
+  closing=true;closeSaved();app.classList.remove("open");app.classList.add("closed");
+  setTimeout(()=>{closing=false;G.hide()},380);
+}
+// o ícone da bandeja é o Chief (arquivos em app/img/bandeja*); daqui só vai o texto
+const tray=()=>{G.tray(null,null,tr("Hoje: ","Today: ")+V(termOf(0))[0]);if(G.agendar)G.agendar(proximos(30))};
+/* celular: os próximos horários e o termo de cada um, para os avisos do aparelho (sem servidor).
+   O próximo horário sempre traz o termo de amanhã na conta do termDay (termOf(1)), e assim por diante. */
+function proximos(n){const [h,m]=(ls.time||"08:00").split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);
+  return Array.from({length:n},(_,k)=>{const q=new Date(d);q.setDate(d.getDate()+k);return {quando:q.getTime(),termo:V(termOf(k+1))[0]}})}
+if(G){
+  app.classList.remove("open");app.classList.add("closed","notr");
+  G.onReveal(o=>{
+    closing=false;closeSaved();
+    app.style.setProperty("--ox",o.x+"px");app.style.setProperty("--oy",o.y+"px");
+    app.classList.add("notr","closed");app.classList.remove("open");void app.offsetWidth;app.classList.remove("notr");
+    document.querySelectorAll(".card").forEach(c=>c.classList.add("drag"));setDay(0,false);void app.offsetWidth;
+    document.querySelectorAll(".card").forEach(c=>c.classList.remove("drag"));
+    ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay());save();enviarHumor();
+    G.ready();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{app.classList.remove("closed");app.classList.add("open");blurIn(0,140)}));
+  });
+  G.onCollapse(collapse);
+  /* chegou o horário e o termo de hoje ainda não foi visto: chama o círculo */
+  let called="";
+  const check=()=>{
+    if(todayKey!==keyOf(termDay())){buildStack();tray()}
+    const k=keyOf(termDay());
+    if(ls.time&&ls.seen!==k&&called!==k){called=k;G.call()}
+  };
+  if(firstRun())G.show();
+  tray();check();setInterval(check,30000);
+}
+}
+</script>
+</body>
+</html>
