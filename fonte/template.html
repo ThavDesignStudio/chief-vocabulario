@@ -478,7 +478,7 @@ function buildStack(){
     c.innerHTML=`<div class="ctop"><span class="chip lg"></span><span class="cnt"></span></div>
       <div class="head"><h1></h1><div class="sub"></div></div>
       <div class="dots"></div>
-      <div class="txt"><div class="defb"><b>${tr("O que é","What it is")}</b><p class="def"></p></div><div class="exb"><b>${tr("Na prática","In practice")}</b><p class="ex"></p></div></div>
+      <div class="txt"><div class="defb"><b>${tr("O que é","What it is")}</b><p class="def"></p></div><div class="exb"><b>${tr("Exemplo","Example")}</b><p class="ex"></p></div></div>
       <div class="bar lg">
         <button class="rb cp" aria-label="${tr("Copiar definição","Copy definition")}">${ICON.copy}</button>
         <button class="got white" aria-pressed="false"><span></span></button>
@@ -499,7 +499,7 @@ function buildStack(){
 }
 function fit(){document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3");c.style.removeProperty("--gap");const x=c.querySelector(".txt");
   for(const f of ["f1","f2","f3"]){if(x.scrollHeight<=x.clientHeight+1)break;c.classList.add(f)}
-  // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Na prática" (até 22px)
+  // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Exemplo" (até 22px)
   const e=c.querySelector(".exb"),sobra=x.clientHeight-(e.offsetTop+e.offsetHeight-x.offsetTop);if(sobra>2)c.style.setProperty("--gap",Math.min(22,Math.round(sobra/2))+"px")})}
 addEventListener("resize",fit);
 function layout(){document.querySelectorAll(".card").forEach(c=>{const d=Math.min(3,off-(+c.dataset.o));c.dataset.d=d;c.setAttribute("aria-hidden",d!==0);

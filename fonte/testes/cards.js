@@ -1,7 +1,7 @@
 // Confere todos os termos no card de verdade: põe cada um no card da frente, roda o fit()
 // e vê se o texto ainda estoura, em duas alturas de janela (tela comum e notebook baixo).
 // Salva foto dos casos mais apertados.
-//   OUT=<pasta> APPDIR=<pasta do projeto> TERMO_DATA=<pasta temporária e vazia> npx electron fonte/testes/cards.js
+//   [EN=1] OUT=<pasta> APPDIR=<pasta do projeto> TERMO_DATA=<pasta temporária e vazia> npx electron fonte/testes/cards.js
 const path = require("path"), fs = require("fs");
 const { app, BrowserWindow } = require("electron");
 const OUT = process.env.OUT, wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -14,7 +14,9 @@ app.whenReady().then(async () => {
   await js(`document.querySelector('#tok').click()`); await wait(600);
   await js(`document.fonts.ready`);
   // os termos e as categorias ficam num bloco da página: manda daqui
-  const T = new Function(fs.readFileSync(path.join(process.env.APPDIR, "fonte/terms.js"), "utf8") + ";return T")();
+  // EN=1 confere os textos em inglês
+  const T = process.env.EN ? new Function(fs.readFileSync(path.join(process.env.APPDIR, "fonte/terms_en.js"), "utf8") + ";return T_EN")()
+    : new Function(fs.readFileSync(path.join(process.env.APPDIR, "fonte/terms.js"), "utf8") + ";return T")();
   const CAT = { fin: "Finanças", mkt: "Marketing", ven: "Vendas", est: "Estratégia", ges: "Gestão", sta: "Startups", dad: "Métricas", tec: "Tecnologia" };
   await js(`window.T=${JSON.stringify(T)};window.CAT=${JSON.stringify(CAT)};1`);
   const n = T.length;
