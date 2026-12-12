@@ -366,6 +366,7 @@ html.web .so-app{display:none}
 <div class="toast lg" id="toast"></div>
 
 <script src="ponte.js"></script>
+<script src="vitrine.js"></script>
 <script>
 {
 const CAT={fin:"Finanças",mkt:"Marketing",ven:"Vendas",est:"Estratégia",ges:"Gestão",sta:"Startups",dad:"Métricas",tec:"Tecnologia"};
@@ -1118,7 +1119,9 @@ function openSaved(focusList){
   $("#veil").classList.add("open");$("#close").focus();
   if(focusList===true)requestAnimationFrame(()=>$("#sl").scrollIntoView({block:"start"}))}
 const closeSaved=()=>{$("#veil").classList.remove("open")};
-$("#lgb").onclick=()=>{ls.lang=EN?"pt":"en";save();setLang(ls.lang);const o=off;buildStack();setDay(o,false);openSaved();if(G&&G.tray)tray()};
+const trocaIdioma=l=>{ls.lang=l;save();setLang(l);const o=off;buildStack();setDay(o,false);if(G&&G.tray)tray();if(window.chiefVitrine)window.chiefVitrine.idioma()};
+window.chiefIdioma=trocaIdioma;
+$("#lgb").onclick=()=>{trocaIdioma(EN?"pt":"en");openSaved()};
 $("#menu").onclick=()=>openSaved();$("#list").onclick=()=>openSaved(true);$("#close").onclick=closeSaved;
 $("#veil").onclick=e=>{if(e.target.id==="veil")closeSaved()};
 document.addEventListener("keydown",e=>{

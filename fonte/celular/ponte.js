@@ -12,6 +12,9 @@
   const EN = () => { let l; try { l = (JSON.parse(localStorage.getItem("termo") || "{}") || {}).lang; } catch (e) {} return l ? l === "en" : !/^pt/i.test(navigator.language || "pt"); };
   const SAIDA_OK = 7500, SAIDA_OK_GARANTIA = 9000;
 
+  const WEB = document.documentElement.classList.contains("web");   // navegador: vitrine.js põe os botões em volta
+  const VT = WEB ? (window.chiefVitrine = {}) : null;
+
   let pref = {};
   try { pref = JSON.parse(localStorage.getItem("chief-cel") || "{}") || {}; } catch (e) { pref = {}; }
   const salvaPref = () => { try { localStorage.setItem("chief-cel", JSON.stringify(pref)); } catch (e) {} };
@@ -46,14 +49,14 @@
   let chiefPronto = false, fila = [];
   const paraChief = (n, v) => { if (chiefPronto) quadro.contentWindow.chiefEvento(n, v); else fila.push([n, v]); };
   let escondeTimer = null;
-  const mostrarChief = (v) => { clearTimeout(escondeTimer); quadro.classList.remove("mudo"); quadro.classList.toggle("on", !!v); };
+  const mostrarChief = (v) => { clearTimeout(escondeTimer); quadro.classList.remove("mudo"); quadro.classList.toggle("on", !!v); if (VT && VT.aoMudar && !v) VT.aoMudar(false); };
   // o card vai abrir: o quadro para de receber toques na hora e some depois da animação de saída dele
-  const tirarChief = () => { quadro.classList.add("mudo"); clearTimeout(escondeTimer); escondeTimer = setTimeout(() => quadro.classList.remove("on", "mudo"), 700); };
+  const tirarChief = () => { if (VT && VT.aoMudar) VT.aoMudar(false); quadro.classList.add("mudo"); clearTimeout(escondeTimer); escondeTimer = setTimeout(() => quadro.classList.remove("on", "mudo"), 700); };
   const chiefVisivel = () => quadro.classList.contains("on");
 
   /* ---------- a máquina de estados do main.js, sem janelas ---------- */
   let state = "hidden", okPendente = false, chamou = false, readyTimer = null, estudarTimer = null, saidaTimer = null;
-  let humorNow = null, ultimaLista = null;
+  let humorNow = null, ultimaLista = null, humorTeste = null;
 
   // ponto de onde o card nasce: o meio do Chief (ou o alto da tela, quando ele não está)
   function origem() {
@@ -68,6 +71,7 @@
     legenda.classList.remove("on");
     const o = origem();
     if (chiefVisivel()) { paraChief("calm"); tirarChief(); }
+    if (VT) { humorTeste = null; if (VT.aoAbrir) VT.aoAbrir(); }
     emitir("reveal", o);
     clearTimeout(readyTimer); readyTimer = setTimeout(reveal, 400);
   }
@@ -83,6 +87,7 @@
   function hideNow() {
     if (state !== "closing") return;
     state = "hidden";
+    if (humorTeste) { okPendente = false; chegar(); return; }
     if (okPendente) {                       // Entendi: ele volta, faz joinha e vai embora; o card abre de novo
       okPendente = false; mostrarChief(true); paraChief("ok", { fica: false });
       clearTimeout(saidaTimer); saidaTimer = setTimeout(chiefSaiu, SAIDA_OK_GARANTIA);
@@ -95,11 +100,25 @@
     clearTimeout(estudarTimer); estudarTimer = setTimeout(open, 5500);
   }
 
+  // ele aparece no meio da tela e acena
+  function chegar() {
+    clearTimeout(saidaTimer); clearTimeout(estudarTimer);
+    if (humorTeste) paraChief("humor", { h: humorTeste });
+    mostrarChief(true); textoLegenda(); legenda.classList.add("on"); paraChief("arrive");
+    if (VT && VT.aoMudar) VT.aoMudar(true);
+  }
+  if (VT) {
+    VT.ingles = EN;
+    VT.estudar = () => { if (state === "hidden" && chiefVisivel()) { if (VT.aoMudar) VT.aoMudar(false); estudar(); } };
+    VT.chamar = (h) => { humorTeste = h; if (state === "hidden") chegar(); else if (state !== "closing") collapse(); };
+    VT.idioma = () => { textoLegenda(); if (VT.aoIdioma) VT.aoIdioma(); };
+  }
+
   // o quadro do Chief conversa com a página por aqui
   window.chiefPonte = {
     pronto() { chiefPronto = true; const f = fila; fila = []; f.forEach(([n, v]) => quadro.contentWindow.chiefEvento(n, v)); },
     daCrianca(n) {
-      if (n === "bup" && state === "hidden" && chiefVisivel()) estudar();
+      if (n === "bup" && state === "hidden" && chiefVisivel()) { if (VT && VT.aoMudar) VT.aoMudar(false); estudar(); }
       else if (n === "abrir") { clearTimeout(estudarTimer); open(); }
       else if (n === "fim") chiefSaiu();
     },
@@ -137,10 +156,10 @@
     call: () => {
       chamou = true;
       if (state !== "hidden") return;
-      mostrarChief(true); textoLegenda(); legenda.classList.add("on"); paraChief("arrive");
+      chegar();
     },
     ok: () => { if (state !== "open" && state !== "opening") return; okPendente = true; setTimeout(collapse, 550); },
-    humor: (m) => { humorNow = m; paraChief("humor", m); },
+    humor: (m) => { humorNow = m; if (!humorTeste) paraChief("humor", m); },
     theme: () => {},
     desativar: async (acao) => {
       if (acao === "pausar") { pref.pausado = true; salvaPref(); await agendar(); }
@@ -153,7 +172,7 @@
   };
 
   // abriu o app e não havia nada para o Chief chamar (termo já visto, ou primeira vez): abre o card
-  addEventListener("load", () => setTimeout(() => { if (!chamou && state === "hidden") open(); }, 500));
+  addEventListener("load", () => setTimeout(() => { if (!chamou && state === "hidden") { if (WEB) chegar(); else open(); } }, 500));
 
   // voltou para o app num dia novo, com o termo ainda não visto: recomeça para o Chief chamar
   const chaveHoje = () => {

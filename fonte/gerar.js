@@ -20,12 +20,15 @@ for (const f of ["ponte.js", "chief.html"]) fs.copyFileSync(F("fonte/celular/" +
 for (const d of ["fonts", "img", "mascote"]) fs.cpSync(F("app/" + d), path.join(W, d), { recursive: true });
 // navegador (GitHub Pages): a mesma tela do celular, sem Capacitor; avisos e desinstalar ficam de fora
 const D = F("docs");
-for (const x of ["index.html", "chief.html", "ponte.js", "fonts", "img", "mascote"]) fs.rmSync(path.join(D, x), { recursive: true, force: true });
+for (const x of ["index.html", "chief.html", "ponte.js", "vitrine.js", "fonts", "img", "mascote"]) fs.rmSync(path.join(D, x), { recursive: true, force: true });
 fs.cpSync(W, D, { recursive: true });
 // CSP: nada sai do navegador (connect-src só local), sem scripts de fora, sem formulários
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">`;
 const comCsp = (h) => trocar(h, /<meta charset="utf-8">/, '<meta charset="utf-8">\n' + CSP, "meta charset");
-fs.writeFileSync(path.join(D, "index.html"), comCsp(trocar(cel, /class="cel">/, 'class="cel web">', "html.cel").replace("</style>", "html.web .so-app{display:none}\n</style>")));
+// só no navegador: voltar ao site, "Clique aqui", bandeiras e humores
+fs.copyFileSync(F("fonte/web/vitrine.js"), path.join(D, "vitrine.js"));
+const web = trocar(cel, /<script src="ponte\.js"><\/script>/, '<script src="ponte.js"></script>\n<script src="vitrine.js"></script>', "ponte.js");
+fs.writeFileSync(path.join(D, "index.html"), comCsp(trocar(web, /class="cel">/, 'class="cel web">', "html.cel").replace("</style>", "html.web .so-app{display:none}\n</style>")));
 fs.writeFileSync(path.join(D, "chief.html"), comCsp(fs.readFileSync(path.join(D, "chief.html"), "utf8")));
 console.log("gerado: app/index.html, celular/www e docs/ (" + fs.readdirSync(W).join(", ") + ")");
