@@ -209,6 +209,7 @@ html[data-mode=light] .toast{background:rgba(255,255,255,.9);color:#111;box-shad
   font-size:11.5px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5b3d00;
   background:linear-gradient(135deg,#fff4c9 0%,#f2c94c 38%,#d4a017 64%,#f6da78 100%);
   box-shadow:0 3px 10px rgba(196,140,20,.32),inset 0 1px 0 rgba(255,255,255,.75)}
+.selo i{font-style:normal}
 .selo svg{width:13px;height:13px;fill:currentColor;flex:none}
 .selo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.8) 48%,transparent 66%);
   transform:translateX(-130%);animation:reluz 3.4s ease-in-out infinite}
@@ -270,10 +271,6 @@ html.b2 .card{padding:20px 20px 16px}
 html.b2 .bar{height:56px}html.b2 .bar .rb,html.b2 .got{height:44px}html.b2 .bar .rb{width:44px}
 html.b2 .w{padding:8px 12px}
 html.b2 .num{font-size:26px}
-/* celular bem pequeno: os dois quadros de baixo viram uma linha só */
-html.b3 .dock{height:102px}
-html.b3 .w{flex-direction:row;gap:8px;padding:0 16px}
-html.b3 .week,html.b3 .w2 .white{display:none}
 /* ---------- celular (app Android/iPhone, gerado com html.cel por fonte/gerar.js) ----------
    a tela respeita o entalhe e a barra de gestos; o fundo é o do tema, sem preto nas bordas */
 html.cel,html.cel body{background:#eeeeef}
@@ -282,6 +279,52 @@ html.cel .veil{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:
 html.cel .toast{top:calc(84px + env(safe-area-inset-top))}
 html.cel .so-app{display:block;padding-bottom:16px}
 html.cel #desat{display:none}
+/* respiro: a pilha não encosta no topo, e o pé tem folga entre bolinhas, aviso e quadros.
+   Os quadros ficam deitados (título e número na mesma linha) para essa folga não sair do texto. */
+html.cel{--peek:26px}
+html.cel .top{height:64px}
+html.cel .stage{margin-top:10px}
+html.cel .card{bottom:0;max-height:540px}
+html.cel .dock{height:186px;padding-bottom:16px}
+html.cel .pager{gap:12px;margin:18px 0 18px}
+html.cel .w{padding:0 18px}
+html.cel .num{font-size:30px}
+html.cel .w1{display:grid;grid-template:auto auto/1fr auto;align-content:center;align-items:center;row-gap:14px}
+html.cel .w1 .nl{flex-direction:row-reverse}
+html.cel .week{grid-column:1/-1;justify-content:space-between;gap:0}
+html.cel .wk{width:20px;height:20px;font-size:9.5px}
+html.cel .w2{display:grid;grid-template:auto auto/1fr auto;align-content:center;align-items:center;justify-items:start;gap:10px 6px}
+html.cel .w2 .white{grid-area:1/2/3/3;width:36px;height:36px}
+html.cel .bar{margin-top:12px}
+html.cel .dock::before{top:0}
+html.cel .f3 .dots,html.cel .f4 .dots{margin:12px 0 10px}
+html.cel .exb{margin-top:calc(10px + var(--gap,0px))}
+html.cel .f3 .exb,html.cel .f4 .exb{padding:12px 16px 6px;margin-top:calc(8px + var(--gap,0px))}
+/* último aperto, só para os termos mais compridos nas telas menores */
+html.cel .f5 .dots{margin:8px 0 7px}
+html.cel .f5 .exb{padding:10px 16px 4px;margin-top:3px}
+/* sequência dourada: no quadro deitado cabe a estrela com o número de dias */
+html.cel .selo{padding:0 8px 0 6px;height:22px}
+html.cel .selo i{display:none}
+html.cel .w1 h3{font-size:13px;line-height:1.15}
+html.cel .w1{column-gap:8px}html.cel .w1 .nl{gap:6px}
+html.cel.ouro #gn{font-size:26px}html.cel.ouro.b2 #gn{font-size:22px}
+html.cel.b2 .top{height:56px}
+html.cel.b2 .stage{margin-top:6px}
+html.cel.b2{--peek:22px}
+html.cel.b2 .dock{height:154px;padding-bottom:10px}
+html.cel.b2 .pager{gap:9px;margin:14px 0 14px}
+html.cel.b2 .w{padding:0 14px 0 15px}
+html.cel.b2 .num{font-size:26px}
+html.cel.b2 .w1{row-gap:11px}
+html.cel.b2 .w2{gap:7px 4px}
+html.cel.b2 .w2 .white{width:32px;height:32px}
+html.cel.b2 .bar{margin-top:10px}
+/* celular bem pequeno: os quadros viram uma linha só */
+html.cel.b3 .dock{height:112px}
+html.cel.b3 .pager{gap:7px;margin:10px 0 10px}
+html.cel.b3 .week,html.cel.b3 .w2 .white{display:none}
+html.cel.b3 .f5 .exb{padding:8px 14px 3px}
 html.web .so-app{display:none}
 </style>
 </head>
@@ -999,9 +1042,9 @@ function buildStack(){
 function altura(){const c=document.querySelector(".col"),e=getComputedStyle(c),h=c.clientHeight-parseFloat(e.paddingTop)-parseFloat(e.paddingBottom);
   [["b1",760],["b2",700],["b3",600]].forEach(([k,m])=>document.documentElement.classList.toggle(k,h<=m))}
 const fimTxt=(c,x)=>c.classList.toggle("fim",x.scrollTop+x.clientHeight>=x.scrollHeight-1);
-function fit(){altura();document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3","f4","rola","fim");c.style.removeProperty("--gap");const x=c.querySelector(".txt");x.scrollTop=0;
-  const cabe=()=>x.scrollHeight<=x.clientHeight+1;
-  for(const f of ["f1","f2","f3","f4"]){if(cabe())break;c.classList.add(f)}
+function fit(){altura();document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3","f4","f5","rola","fim");c.style.removeProperty("--gap");const x=c.querySelector(".txt");x.scrollTop=0;
+  const cabe=()=>x.scrollHeight<=x.clientHeight+(CEL?0:1);
+  for(const f of CEL?["f1","f2","f3","f4","f5"]:["f1","f2","f3","f4"]){if(cabe())break;c.classList.add(f)}
   if(!cabe()){c.classList.add("rola");fimTxt(c,x)}
   // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Exemplo" (até 22px)
   const e=c.querySelector(".exb"),sobra=x.clientHeight-(e.offsetTop+e.offsetHeight-x.offsetTop);if(sobra>2)c.style.setProperty("--gap",Math.min(22,Math.round(sobra/2))+"px")})}
@@ -1040,7 +1083,7 @@ function humorAtual(){
   return {h,seq,perdidos}}
 function enviarHumor(){const m=humorAtual();
   document.documentElement.classList.toggle("ouro",m.seq>=3);
-  $("#selo span").textContent=m.seq+tr(" seguidos"," in a row");$("#selo").title=m.seq+tr(" dias seguidos com Entendi"," days in a row with Got it");
+  $("#selo span").innerHTML=m.seq+"<i>"+tr(" seguidos"," in a row")+"</i>";$("#selo").title=m.seq+tr(" dias seguidos com Entendi"," days in a row with Got it");
   if(G&&G.humor)G.humor(m)}
 function setDay(o,anim){
   o=Math.max(-(DAYS-1),Math.min(0,o));

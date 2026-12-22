@@ -31,11 +31,11 @@ async function tela([w, h, topo, base, letra]) {
       T.forEach((t,i)=>{const h=c.querySelector('h1');h.textContent=t[0];h.className=t[0].length>15?'s':'';const s=c.querySelector('.sub');s.textContent=t[1];s.hidden=!t[1];
         c.querySelector('.def').textContent=t[3];c.querySelector('.ex').textContent=t[4];window.dispatchEvent(new Event('resize'));if(window.fit)fit();
         const e=c.querySelector('.exb')||x,b=e.getBoundingClientRect(),q=x.getBoundingClientRect();
-        o.push({i,nome:t[0],corta:Math.round(Math.max(x.scrollHeight-x.clientHeight,b.bottom-q.bottom)),px:parseFloat(getComputedStyle(c.querySelector('.ex')).fontSize),largo:h.scrollWidth>h.clientWidth+1,rola:c.classList.contains('rola')&&(x.scrollTop=9999,x.scrollTop+x.clientHeight>=x.scrollHeight-1)})});
+        o.push({i,nome:t[0],corta:Math.round(Math.max(x.scrollHeight-x.clientHeight,b.bottom-q.bottom)),px:parseFloat(getComputedStyle(c.querySelector('.ex')).fontSize),largo:h.scrollWidth>h.clientWidth+1,f5:c.classList.contains('f5'),rola:c.classList.contains('rola')&&(x.scrollTop=9999,x.scrollTop+x.clientHeight>=x.scrollHeight-1)})});
       return {o,alt:c.offsetHeight,vh:innerHeight,topo:getComputedStyle(document.querySelector('.col')).paddingTop}})()`);
     const ruins = r.o.filter(k => (k.corta > 1 && !k.rola) || k.largo), menor = Math.min(...r.o.map(k => k.px));
     const pior = [...r.o].sort((a, b) => b.corta - a.corta || a.px - b.px)[0];
-    out.push(`CEL ${w}x${h} letra ${letra} ${lang}: cortados ${ruins.length} | rolam ${r.o.filter(k => k.rola).length} | pior ${pior.nome} ${pior.corta}px | menor letra ${menor}px | card ${r.alt} | area ${r.topo}`);
+    out.push(`CEL ${w}x${h} letra ${letra} ${lang}: cortados ${ruins.length} | rolam ${r.o.filter(k => k.rola).length} | no aperto ${r.o.filter(k => k.f5).length} | pior ${pior.nome} ${pior.corta}px | menor letra ${menor}px | card ${r.alt} | area ${r.topo}`);
     const foto = async (i, n) => { await js(`(()=>{const t=${JSON.stringify(T[lang])}[${i}],c=document.querySelector('.card[data-o="0"]'),h=c.querySelector('h1');h.textContent=t[0];h.className=t[0].length>15?'s':'';const s=c.querySelector('.sub');s.textContent=t[1];s.hidden=!t[1];c.querySelector('.def').textContent=t[3];c.querySelector('.ex').textContent=t[4];window.dispatchEvent(new Event('resize'));if(window.fit)fit()})()`); await wait(200);
       const p = await cdp.sendCommand("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(path.join(OUT, n), Buffer.from(p.data, "base64")); };
     await foto(pior.i, `cel-${w}x${h}-${letra}-${lang}.png`);
