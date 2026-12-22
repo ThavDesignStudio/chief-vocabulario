@@ -92,6 +92,11 @@ h1.s{font-size:32px;letter-spacing:-.052em}
 .f2 .txt p{font-size:13px;line-height:1.4}.f2 h1{font-size:32px;margin-top:14px}.f2 h1.s{font-size:27px}.f2 .dots{margin:10px 0 8px}
 .f3 .sub{display:none}.f3 .txt p{margin-bottom:6px}.f3 .dots{margin:8px 0 6px}
 html[data-mode=light] .f3 .exb{padding-top:9px;padding-bottom:1px}
+.f4 h1{font-size:28px;margin-top:10px}.f4 h1.s{font-size:24px}.f4 .txt p{line-height:1.33;margin-bottom:5px}.f4 .dots{margin:6px 0 5px}
+html[data-mode=light] .f4 .exb{padding:8px 14px 1px;margin-top:0}
+/* nem no menor tamanho coube (letra do sistema aumentada, tela muito pequena): o texto rola dentro do card */
+.rola .txt{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.rola.fim .txt{-webkit-mask-image:none;mask-image:none}
 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 8px;border-radius:999px;margin-top:6px;background:rgba(var(--sh),.16)}
 .bar .rb{width:48px;height:48px}
 .bar .rb:hover{background:rgba(255,255,255,.12)}
@@ -245,27 +250,28 @@ html.el .so-app{display:block;padding-bottom:16px}
 .link{display:block;margin:10px auto 0;padding:8px 14px;font-size:14px;color:#6e6e73;background:none}
 .adeus[data-passo="3"] .masc{animation:afunda 2.4s ease-in .3s forwards}
 @keyframes afunda{to{transform:translateY(30px);opacity:0}}
+/* b1, b2 e b3 = altura livre de verdade, já sem as barras do sistema (ver altura()) */
 /* telas baixas (notebook 1366x768): a parte de baixo fica mais compacta para o card caber */
-@media(max-height:760px){
-  .top{height:60px}
-  .dock{height:150px;padding-bottom:12px}
-  .pager{margin:2px 0 8px}
-  .w{padding:10px 12px}
-  .num{font-size:30px}
-  .wk{width:20px;height:20px;font-size:9px}
-  .w2 .white{width:30px;height:30px}
-}
+html.b1 .top{height:60px}
+html.b1 .dock{height:150px;padding-bottom:12px}
+html.b1 .pager{margin:2px 0 8px}
+html.b1 .w{padding:10px 12px}
+html.b1 .num{font-size:30px}
+html.b1 .wk{width:20px;height:20px;font-size:9px}
+html.b1 .w2 .white{width:30px;height:30px}
 @media(prefers-reduced-motion:reduce){.in{animation:none}.card{transition:opacity .2s}#app{transition:opacity .2s}#app.closed{transform:none;clip-path:none}}
 /* telas bem baixas (celular pequeno, como o iPhone SE): topo, pé e card mais compactos */
-@media(max-height:700px){
-  .top{height:52px}
-  .dock{height:146px;padding-bottom:10px}
-  .pager{margin:0 0 6px}
-  .card{padding:20px 20px 16px}
-  .bar{height:56px}.bar .rb,.got{height:44px}.bar .rb{width:44px}
-  .w{padding:8px 12px}
-  .num{font-size:26px}
-}
+html.b2 .top{height:52px}
+html.b2 .dock{height:146px;padding-bottom:10px}
+html.b2 .pager{margin:0 0 6px}
+html.b2 .card{padding:20px 20px 16px}
+html.b2 .bar{height:56px}html.b2 .bar .rb,html.b2 .got{height:44px}html.b2 .bar .rb{width:44px}
+html.b2 .w{padding:8px 12px}
+html.b2 .num{font-size:26px}
+/* celular bem pequeno: os dois quadros de baixo viram uma linha só */
+html.b3 .dock{height:102px}
+html.b3 .w{flex-direction:row;gap:8px;padding:0 16px}
+html.b3 .week,html.b3 .w2 .white{display:none}
 /* ---------- celular (app Android/iPhone, gerado com html.cel por fonte/gerar.js) ----------
    a tela respeita o entalhe e a barra de gestos; o fundo é o do tema, sem preto nas bordas */
 html.cel,html.cel body{background:#eeeeef}
@@ -984,10 +990,20 @@ function buildStack(){
   $("#pd").innerHTML=Array.from({length:DAYS},(_,k)=>`<button data-o="${-k}" aria-label="${k===0?tr("Hoje","Today"):k===1?tr("Ontem","Yesterday"):tr("Há "+k+" dias",k+" days ago")}"></button>`).join("");
   off=1;refresh();setDay(0,false);fit();document.fonts.ready.then(fit);
 }
-function fit(){document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3");c.style.removeProperty("--gap");const x=c.querySelector(".txt");
-  for(const f of ["f1","f2","f3"]){if(x.scrollHeight<=x.clientHeight+1)break;c.classList.add(f)}
+/* a tela inteira conta as barras do Android, que cobrem parte dela: vale só o que sobra para o app */
+function altura(){const c=document.querySelector(".col"),e=getComputedStyle(c),h=c.clientHeight-parseFloat(e.paddingTop)-parseFloat(e.paddingBottom);
+  [["b1",760],["b2",700],["b3",600]].forEach(([k,m])=>document.documentElement.classList.toggle(k,h<=m))}
+const fimTxt=(c,x)=>c.classList.toggle("fim",x.scrollTop+x.clientHeight>=x.scrollHeight-1);
+function fit(){altura();document.querySelectorAll(".card").forEach(c=>{c.classList.remove("f1","f2","f3","f4","rola","fim");c.style.removeProperty("--gap");const x=c.querySelector(".txt");x.scrollTop=0;
+  const cabe=()=>x.scrollHeight<=x.clientHeight+1;
+  for(const f of ["f1","f2","f3","f4"]){if(cabe())break;c.classList.add(f)}
+  if(!cabe()){c.classList.add("rola");fimTxt(c,x)}
   // sobrou espaço embaixo: metade vira respiro entre "O que é" e "Exemplo" (até 22px)
   const e=c.querySelector(".exb"),sobra=x.clientHeight-(e.offsetTop+e.offsetHeight-x.offsetTop);if(sobra>2)c.style.setProperty("--gap",Math.min(22,Math.round(sobra/2))+"px")})}
+/* rola o texto do card da frente; devolve false se ele não rola para esse lado */
+function rolar(c,dy){if(!c||!c.classList.contains("rola"))return false;const x=c.querySelector(".txt"),a=x.scrollTop;x.scrollTop=a+dy;fimTxt(c,x);return Math.abs(x.scrollTop-a)>.5}
+// as barras do Android podem chegar depois da página: refaz o encaixe quando o espaço do card muda
+new ResizeObserver(()=>fit()).observe($("#stack"));
 addEventListener("resize",fit);
 function layout(){document.querySelectorAll(".card").forEach(c=>{const d=Math.min(3,off-(+c.dataset.o));c.dataset.d=d;c.setAttribute("aria-hidden",d!==0);
   c.querySelectorAll("button").forEach(b=>b.tabIndex=d===0?0:-1)})}
@@ -1042,6 +1058,7 @@ let acc=0,lockUntil=0,lastWheel=0;
 addEventListener("wheel",e=>{
   if($("#veil").classList.contains("open")||$("#setup").classList.contains("open")||$("#adeus").classList.contains("open"))return;
   e.preventDefault();const now=performance.now(),gap=now-lastWheel;lastWheel=now;
+  if(now>=lockUntil&&e.target.closest?.(".card")&&rolar(cardOf(off),e.deltaY)){lockUntil=now;acc=0;return}
   if(now<lockUntil){lockUntil=Math.max(lockUntil,now+90);return}   /* ignora a inércia do trackpad */
   if(gap>250)acc=0;acc+=e.deltaY;
   if(Math.abs(acc)>36){const moved=acc<0?setDay(off-1,true):setDay(off+1,true);acc=0;if(moved)lockUntil=now+620}
@@ -1054,8 +1071,12 @@ $("#stack").addEventListener("pointerdown",e=>{
   dr={y:e.clientY,c,n:cardOf(off+1),dy:0,id:e.pointerId};c.setPointerCapture(e.pointerId);
 });
 $("#stack").addEventListener("pointermove",e=>{
-  if(!dr||e.pointerId!==dr.id)return;dr.dy=e.clientY-dr.y;
+  if(!dr||e.pointerId!==dr.id)return;
+  if(dr.rola){rolar(dr.c,dr.ry-e.clientY);dr.ry=e.clientY;return}
+  dr.dy=e.clientY-dr.y;
   if(Math.abs(dr.dy)<4)return;
+  // texto que rola: o dedo primeiro rola; na ponta do texto, um novo gesto troca de card
+  if(!dr.c.classList.contains("drag")&&rolar(dr.c,-dr.dy)){dr.rola=true;dr.ry=e.clientY;dr.dy=0;return}
   dr.c.classList.add("drag");
   if(dr.dy>0){dr.c.style.transform=`translateY(${dr.dy}px)`}
   else if(dr.n){dr.n.classList.add("drag");dr.n.style.opacity=1;dr.n.style.transform=`translateY(calc(100% + 260px + ${dr.dy*2.2}px))`;dr.c.style.transform=`scale(${Math.max(.92,1+dr.dy/1200)})`}
