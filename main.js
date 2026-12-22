@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, Notification, nativeImage, ipcMain, screen, shell } = require("electron");
+const { app, BrowserWindow, Tray, Menu, Notification, nativeImage, ipcMain, powerMonitor, screen, shell } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -26,11 +26,15 @@ let badgeOn = false;
 let humorNow = null;    // humor do mascote, calculado pelo app (dias seguidos / dias sem abrir)
 let okPendente = false; // marcou Entendi: o mascote volta para o joinha quando o card fechar
 let estudarTimer = null;
+let pendente = false;     // chegou o horário e o termo ainda não foi aberto: o mascote fica na tela até abrirem
+let bubblePronta = false; // o boneco 3D carregou e já escuta (um aviso antes disso se perderia)
+let bubbleFalhas = 0;
+let tchauTimer = null;
 const vivo = (w) => w && !w.isDestroyed();
 // para os testes (só com a pasta de dados de teste): ler o estado do main
 // e clicar no mascote sem depender do mouse de verdade (se a pessoa mexer o mouse durante
 // o teste, o clique simulado vira arrasto e o card não abre)
-if (process.env.TERMO_DATA) global.__chief = { estado: () => ({ state, hiddenAt, drag: !!drag, okPendente }), clicar: () => clicouMascote() };
+if (process.env.TERMO_DATA) global.__chief = { estado: () => ({ state, hiddenAt, drag: !!drag, okPendente, pendente, bubblePronta }), clicar: () => clicouMascote() };
 
 // pasta de dados separada, só para testes
 if (process.env.TERMO_DATA) app.setPath("userData", process.env.TERMO_DATA);
@@ -74,6 +78,12 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "app", "index.html"));
   win.webContents.once("did-finish-load", () => { if (!openedAtLogin()) open(); });
 
+  win.webContents.on("render-process-gone", () => {
+    if (quitting) return;
+    if (state !== "hidden") { win.hide(); state = "hidden"; }
+    setTimeout(() => vivo(win) && win.webContents.reload(), 1000);
+  });
+
   win.on("close", (e) => { if (!quitting) { e.preventDefault(); collapse(); } });
   // clicar fora fecha, como um painel
   win.on("blur", () => { if (state === "open") collapse(); });
@@ -109,7 +119,8 @@ function open() {
   if (state === "open" || state === "opening") { win.show(); win.focus(); return; }
   state = "opening";
   okPendente = false;
-  clearTimeout(estudarTimer);
+  pendente = false;
+  clearTimeout(estudarTimer); clearTimeout(tchauTimer);
   const o = place();
   if (bubble && bubble.isVisible()) bubble.webContents.send("calm");
   win.webContents.send("reveal", { x: o.x, y: o.y });
@@ -134,8 +145,10 @@ function hideNow() {
   // o termo foi visto. Com Entendi, o mascote volta para o joinha e vai embora. Sem
   // Entendi, com o termo do dia ainda pendente (badge), ele volta triste. No modo
   // sempre visível, ele fica no canto depois.
+  // o horário chegou com o card aberto e ele foi fechado sem Entendi: agora sim o mascote chama
+  if (pendente && !okPendente) return aparecer();
   if (bubble && bubble.isVisible() && !drag) {
-    const tchau = (ms) => setTimeout(() => { if (vivo(bubble) && state === "hidden" && !pref.always) bubble.hide(); }, ms);
+    const tchau = (ms) => { clearTimeout(tchauTimer); tchauTimer = setTimeout(esconderMascote, ms); };
     if (okPendente) { okPendente = false; bubble.webContents.send("ok", { fica: !!pref.always }); tchau(SAIDA_OK); }
     else if (badgeOn) { bubble.webContents.send("triste", { fica: !!pref.always }); tchau(SAIDA_TRISTE); }
     else if (pref.always) bubble.webContents.send("voltar");
@@ -145,6 +158,15 @@ function hideNow() {
 function toggle() {
   if (state === "open" || state === "opening") collapse();
   else if (state === "hidden" && Date.now() - hiddenAt > 350) open();
+}
+
+// o mascote terminou a saída. Se um termo novo chegou nesse meio-tempo, ele volta a chamar
+function esconderMascote() {
+  clearTimeout(tchauTimer);
+  if (!vivo(bubble) || state !== "hidden") return;
+  if (pendente && !badgeOn) pendente = false;   // o termo novo já recebeu o Entendi
+  if (pendente && !pref.pausado) return aparecer();
+  if (!pref.always || pref.pausado) bubble.hide();
 }
 
 ipcMain.on("ready", reveal);
@@ -162,6 +184,12 @@ function bubbleStart() {
   // padrão: canto superior direito (ele flutua lá em cima)
   return { x: area.x + area.width - BW - 4, y: area.y + 4 };
 }
+// sempre dentro da tela: monitor desligado, troca de resolução ou de escala deixavam ele do lado de fora
+function naTela() {
+  if (!vivo(bubble) || drag) return;
+  const p = bubbleStart();
+  bubble.setBounds({ x: p.x, y: p.y, width: BW, height: BH });
+}
 function createBubble() {
   const p = bubbleStart();
   bubble = new BrowserWindow({
@@ -174,8 +202,30 @@ function createBubble() {
   bubble.setIgnoreMouseEvents(true, { forward: true }); // só o boneco recebe clique; o resto passa adiante
   if (isMac) bubble.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   bubble.loadFile(path.join(__dirname, "app", "bubble.html"));
-  bubble.webContents.on("did-finish-load", () => { bubble.webContents.send("badge", badgeOn); if (humorNow) bubble.webContents.send("humor", humorNow); if (themeNow) bubble.webContents.send("theme", themeNow); if (pref.always) bubble.showInactive(); });
+  // o processo do mascote caiu (placa de vídeo, falta de memória) ou não carregou: recarrega
+  bubble.webContents.on("did-start-loading", () => { bubblePronta = false; });
+  bubble.webContents.on("render-process-gone", () => { bubblePronta = false; recarregarMascote(); });
+  bubble.webContents.on("did-finish-load", () => setTimeout(() => { if (!bubblePronta) recarregarMascote(); }, 15000));
 }
+let recarga = null;
+function recarregarMascote() {
+  if (quitting || !vivo(bubble)) return;
+  clearTimeout(recarga);
+  // três falhas seguidas: este computador não está conseguindo desenhar o 3D. O termo não
+  // pode depender disso, então o card abre direto
+  if (++bubbleFalhas > 3) { if (pendente && state === "hidden") open(); return; }
+  recarga = setTimeout(() => vivo(bubble) && bubble.webContents.reload(), 800);
+}
+ipcMain.on("mascotePronto", () => {
+  if (!vivo(bubble)) return;
+  bubblePronta = true; bubbleFalhas = 0;
+  bubble.webContents.send("badge", badgeOn);
+  if (humorNow) bubble.webContents.send("humor", humorNow);
+  if (themeNow) bubble.webContents.send("theme", themeNow);
+  if (state !== "hidden") return;
+  if (pendente) aparecer();
+  else if (pref.always && !pref.pausado) { naTela(); bubble.showInactive(); }
+});
 
 let drag = null;
 ipcMain.on("bdown", () => {
@@ -221,42 +271,77 @@ const cursorTimer = setInterval(() => {
 ipcMain.on("badge", (_e, on) => { badgeOn = on; if (bubble) bubble.webContents.send("badge", on); });
 ipcMain.on("humor", (_e, m) => { humorNow = m; if (bubble) bubble.webContents.send("humor", m); });
 // o mascote terminou de sair: esconde a janela dele
-ipcMain.on("mascoteFim", () => { if (vivo(bubble) && state === "hidden" && !pref.always) bubble.hide(); });
+ipcMain.on("mascoteFim", esconderMascote);
 let themeNow = null;
 ipcMain.on("theme", (_e, v) => { themeNow = v; if (bubble) bubble.webContents.send("theme", v); });
 
 // chegou o horário: o mascote aparece, acena e fica chamando
 ipcMain.on("call", () => {
-  if (!bubble || pref.pausado) return;   // mascote pausado: o termo continua no app, ele não aparece
-  bubble.showInactive();
-  bubble.webContents.send("arrive");
+  pendente = true;
+  if (state === "hidden") aparecer();   // com o card aberto, ele chama quando o card fechar
 });
+function aparecer() {
+  if (!vivo(bubble) || pref.pausado) return;   // pausado: o termo continua no app, ele não aparece
+  if (!bubblePronta) { if (bubbleFalhas > 3) open(); return; }   // ainda carregando: mascotePronto chama de novo
+  clearTimeout(tchauTimer);
+  naTela();
+  bubble.setAlwaysOnTop(true, "floating");
+  bubble.showInactive();
+  bubble.moveTop();
+  bubble.webContents.send("arrive");
+}
+// voltou da suspensão ou desbloqueou a tela: confere o horário na hora e, se ele já estava
+// chamando, chega de novo (a chegada pode ter acontecido com a tela apagada)
+let acordarTimer = null;
+function acordou() {
+  clearTimeout(acordarTimer);
+  acordarTimer = setTimeout(() => {
+    if (pendente && state === "hidden" && !drag) aparecer();
+    if (vivo(win)) win.webContents.send("conferir");
+  }, 1200);
+}
+// vigia: enquanto há termo esperando, o mascote tem de estar mesmo na tela
+const vigia = setInterval(() => {
+  if (!pendente || state !== "hidden" || drag || pref.pausado || !vivo(bubble) || !bubblePronta) return;
+  if (!bubble.isVisible()) return aparecer();
+  const b = bubble.getBounds(), a = screen.getDisplayMatching(b).workArea;
+  if (b.x < a.x || b.y < a.y || b.x + b.width > a.x + a.width || b.y + b.height > a.y + a.height) naTela();
+  if (!bubble.isAlwaysOnTop()) bubble.setAlwaysOnTop(true, "floating");
+}, 15000);
 
 function setAlways(on) {
   pref.always = on; savePref();
   if (!bubble) return;
-  if (on) { bubble.showInactive(); bubble.webContents.send("arrive"); bubble.webContents.send("calm"); }
-  else if (state === "hidden") { bubble.webContents.send("leave"); setTimeout(() => { if (vivo(bubble) && !pref.always) bubble.hide(); }, SAIDA); }
+  if (on) ficar();
+  else if (state === "hidden" && !pendente) sair();
+}
+// no modo sempre visível: aparece e fica no canto, sem chamar
+function ficar() {
+  if (pendente || state !== "hidden" || !bubblePronta) return;
+  clearTimeout(tchauTimer);
+  naTela(); bubble.showInactive(); bubble.webContents.send("voltar");
+}
+function sair() {
+  bubble.webContents.send("leave");
+  clearTimeout(tchauTimer); tchauTimer = setTimeout(esconderMascote, SAIDA);
 }
 
 /* ---------- desativar: pausar o mascote ou desinstalar o app ---------- */
 function pausar(on) {
   pref.pausado = !!on; savePref();
-  if (on && vivo(bubble) && bubble.isVisible() && state === "hidden") {
-    bubble.webContents.send("leave");
-    setTimeout(() => { if (vivo(bubble) && pref.pausado) bubble.hide(); }, SAIDA);
-  }
-  if (!on && pref.always && vivo(bubble)) { bubble.showInactive(); bubble.webContents.send("arrive"); bubble.webContents.send("calm"); }
+  if (on && vivo(bubble) && bubble.isVisible() && state === "hidden") sair();
+  if (!on && vivo(bubble)) { if (pendente && state === "hidden") aparecer(); else if (pref.always) ficar(); }
   if (tray) tray.setContextMenu(trayMenu());
 }
 
 // Desinstala de verdade só no app instalado. No Windows chama o desinstalador do NSIS
 // (ele também apaga os dados: nsis.deleteAppDataOnUninstall); no Mac manda o app para a
-// Lixeira e apaga os dados. Rodando da pasta do projeto, só desliga o "abrir com o
-// computador" e avisa que nada foi apagado.
+// Lixeira e apaga os dados. Rodando da pasta do projeto, só avisa que nada foi
+// apagado.
 async function desinstalar() {
-  try { app.setLoginItemSettings({ openAtLogin: false, openAsHidden: true, ...LOGIN }); } catch {}
+  // da pasta do projeto não mexe em nada: o registro de início é o mesmo do Chief instalado
   if (!app.isPackaged) return { ok: true, teste: true };
+  try { app.setLoginItemSettings({ openAtLogin: false, openAsHidden: true, ...LOGIN }); } catch {}
   try {
     if (process.platform === "win32") {
       const dir = path.dirname(process.execPath);
@@ -341,8 +426,9 @@ app.whenReady().then(() => {
   createWindow();
   createBubble();
   app.on("activate", () => open());
-  screen.on("display-removed", () => { if (bubble) { const p = bubbleStart(); bubble.setPosition(p.x, p.y); } });
+  for (const ev of ["display-removed", "display-added", "display-metrics-changed"]) screen.on(ev, naTela);
+  for (const ev of ["resume", "unlock-screen", "user-did-become-active"]) powerMonitor.on(ev, acordou);
 });
 
-app.on("before-quit", () => { quitting = true; clearInterval(cursorTimer); });
+app.on("before-quit", () => { quitting = true; clearInterval(cursorTimer); clearInterval(vigia); });
 app.on("window-all-closed", (e) => e.preventDefault());

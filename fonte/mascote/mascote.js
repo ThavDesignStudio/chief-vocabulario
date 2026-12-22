@@ -746,11 +746,9 @@ function atualizar(dt) {
   corpo.scale.set(sx, sy, sx);
   corpo.rotation.set(p['c.rx'], p['c.ry'] + p['c.gira'], p['c.rz']);
   cab.rotation.set(p['h.rx'], p['h.ry'], p['h.rz']);
-  N.Ombro_E.rotation.set(p['e.rx'], p['e.ry'], p['e.rz']);
-  N.Ombro_D.rotation.set(p['d.rx'], p['d.ry'], p['d.rz']);
   N.Ombro_E.scale.set(1, p['e.sy'], 1);
   N.Ombro_D.scale.set(1, p['d.sy'], 1);
-  ombrosEPulsos(p, dt, b);
+  moverBracos(p, dt, b, comecou);
 
   // olhos: a piscada amassa e alarga; feliz e neutro trocam como numa piscada
   const fecha = clamp(p['o.b'], 0, 1), aberto = 1 - fecha;
@@ -809,25 +807,104 @@ function atualizar(dt) {
   return true;
 }
 
-/* ------------------------------------------------------------ ombro e pulso
-   O ombro sobe um pouco quando o braço sobe (e o outro desce), e respira junto; a mão
-   dobra no pulso atrasada em relação ao braço: quando o braço sobe, ela fica para trás,
-   quando ele para, ela passa e volta. É isso que tira o jeito de braço de boneco. */
-const pulsos = {}, rzAntes = { e: 0, d: 0 }, arrasto = { e: 0, d: 0 };
-function ombrosEPulsos(p, dt, b) {
-  if (!pulsos.e) return;
-  const sobe = {};
-  for (const [l, s] of [['e', 1], ['d', -1]]) sobe[l] = smoothstep(s * p[l + '.rz'], 0.15, 2.3);
+/* ------------------------------------------------------------ clavícula, ombro, cotovelo e pulso
+   As animações dizem só para onde o braço vai (rz sobe para o lado, rx vai para a frente).
+   Aqui esse ângulo é repartido como num corpo de verdade:
+     clavícula  o ombro inteiro sobe e avança, e o paletó estica junto (ossos no Paleto);
+     ombro      gira o que falta;
+     cotovelo   dobra um pouco e fica com a maior parte do vaivém do aceno;
+     pulso      a mão chega atrasada: fica para trás quando o braço sobe, passa e volta.
+   Antes o tronco era rígido e o braço girava reto, como um ponteiro. */
+const bracos = {}, rzAntes = { e: 0, d: 0 }, arrasto = { e: 0, d: 0 };
+const ALTO_E = new THREE.Euler(), qGiro = new THREE.Quaternion(), qDobra = new THREE.Quaternion(), EIXO_Y = new THREE.Vector3(0, 1, 0);
+function moverBracos(p, dt, b, comecou) {
+  if (!bracos.e) return;
+  const sobe = {}, frente = {};
   for (const [l, s] of [['e', 1], ['d', -1]]) {
-    const om = N[l === 'e' ? 'Ombro_E' : 'Ombro_D'], u = om.userData, o = l === 'e' ? 'd' : 'e';
-    om.position.set(u.x0 + s * 0.008 * sobe[l], u.y0 + 0.02 * sobe[l] - 0.006 * sobe[o] + 0.004 * b, u.z0);
-    const vel = dt > 0 ? (p[l + '.rz'] - rzAntes[l]) / dt : 0;
-    rzAntes[l] = p[l + '.rz'];
-    arrasto[l] += (clamp(-vel * 0.1, -0.45, 0.45) - arrasto[l]) * Math.min(1, dt * 9);
-    const pu = pulsos[l];
-    pu.rotation.z = clamp(p[l + '.w'] + arrasto[l] - s * 0.05, -0.8, 0.8);
-    pu.rotation.x = -0.06 - 0.1 * sobe[l];
+    const B = bracos[l], rz = p[l + '.rz'];
+    if (comecou) { B.lento = rz; rzAntes[l] = rz; arrasto[l] = 0; }
+    B.lento += (rz - B.lento) * Math.min(1, dt * 4.5);
+    sobe[l] = clamp((s * rz - 0.05) / 2.2, 0, 1.1);
+    frente[l] = clamp(-p[l + '.rx'] / 1.5, -0.2, 1.1);
   }
+  for (const [l, s] of [['e', 1], ['d', -1]]) {
+    const B = bracos[l], o = l === 'e' ? 'd' : 'e', rz = p[l + '.rz'], rx = p[l + '.rx'], ry = p[l + '.ry'];
+    const vel = dt > 0 ? (rz - rzAntes[l]) / dt : 0;
+    rzAntes[l] = rz;
+    arrasto[l] += (clamp(-vel * 0.1, -0.45, 0.45) - arrasto[l]) * Math.min(1, dt * 9);
+    const k = sobe[l], vaivem = (rz - B.lento) * smoothstep(s * B.lento, 0.9, 1.9);
+    // clavícula: sobe com o braço, o outro lado cede um pouco, e respira
+    const cz = s * (CLAV_SOBE * k * (1.25 - 0.25 * k) - 0.035 * sobe[o] + 0.014 * b) - vaivem * 0.1;
+    const cy = -s * 0.2 * frente[l];
+    B.clav.rotation.set(0, cy, cz);
+    // cotovelo: dobra ao levantar e leva o vaivém
+    const dz = s * COT_DOBRA * smoothstep(k, 0.25, 1) + vaivem * 0.7 + arrasto[l] * 0.35 * k;
+    const dx = rx * 0.3;
+    B.ombro.rotation.set(rx - dx * 0.8, ry - cy * 0.5, rz - cz - dz * 0.85);
+    // o braço gira em torno do próprio eixo (ry); a dobra fica no plano do corpo
+    qGiro.setFromAxisAngle(EIXO_Y, ry);
+    qDobra.setFromEuler(ALTO_E.set(dx, 0, dz));
+    B.cot.quaternion.copy(qGiro).invert().multiply(qDobra).multiply(qGiro);
+    // deltoide: a parte do paletó em volta da junta acompanha um terço do giro
+    B.delt.rotation.set((rx - dx) * 0.4, 0, (rz - cz - dz) * 0.3);
+    B.pulso.rotation.z = clamp(p[l + '.w'] + arrasto[l] - s * 0.05, -0.8, 0.8);
+    B.pulso.rotation.x = -0.06 - 0.1 * smoothstep(k, 0, 1);
+  }
+}
+const CLAV_SOBE = 0.24, COT_DOBRA = 0.3;
+
+// troca a malha por uma com ossos. pesos(x, y, z, w) preenche w com o peso de cada osso
+function comOssos(malha, ossos, pesos) {
+  const g = malha.geometry, pos = g.attributes.position, n = pos.count;
+  const idx = new Uint16Array(n * 4), pes = new Float32Array(n * 4), w = new Array(ossos.length);
+  for (let i = 0; i < n; i++) {
+    w.fill(0); pesos(pos.getX(i), pos.getY(i), pos.getZ(i), w);
+    const ordem = w.map((v, k) => [v, k]).sort((a, c) => c[0] - a[0]).slice(0, 4);
+    const soma = ordem.reduce((a, c) => a + c[0], 0) || 1;
+    ordem.forEach(([v, k], q) => { idx[i * 4 + q] = k; pes[i * 4 + q] = v / soma; });
+  }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(pes, 4));
+  const sk = new THREE.SkinnedMesh(g, malha.material);
+  sk.name = malha.name; sk.frustumCulled = false; sk.renderOrder = malha.renderOrder;
+  sk.position.copy(malha.position); sk.quaternion.copy(malha.quaternion); sk.scale.copy(malha.scale);
+  malha.parent.add(sk); malha.parent.remove(malha);
+  sk.updateMatrixWorld(true);
+  sk.bind(new THREE.Skeleton(ossos), sk.matrixWorld);
+  N[malha.name] = sk;
+  return sk;
+}
+const faixa = (v, a, b) => smoothstep(v, Math.min(a, b), Math.max(a, b));
+function montarBracos() {
+  const base = new THREE.Group(); N.Corpo.add(base);
+  for (const [l, lado, s] of [['e', 'E', 1], ['d', 'D', -1]]) {
+    const ombro = N['Ombro_' + lado], mao = N['Mao_' + lado], punho = N['Punho_' + lado], manga = N['Manga_' + lado];
+    const bb = mao.geometry.boundingBox.clone().applyMatrix4(mao.matrix), c = bb.getCenter(new THREE.Vector3());   // no espaço do ombro
+    const clav = new THREE.Group(); clav.position.set(s * 0.1, 0.6, -0.02); N.Corpo.add(clav);
+    clav.updateMatrixWorld(true); clav.attach(ombro);
+    const delt = new THREE.Group(); delt.position.copy(ombro.position); clav.add(delt);
+    const eixo = new THREE.Vector3(s * 0.085, -0.245, 0.01).normalize();   // p0 → p1 do modelar.py
+    const cot = new THREE.Group(); cot.position.copy(eixo).multiplyScalar(0.12); ombro.add(cot);
+    const pulso = new THREE.Group(); pulso.position.set(c.x, bb.max.y - 0.02, c.z); ombro.add(pulso);
+    ombro.updateMatrixWorld(true);
+    pulso.attach(mao); cot.attach(pulso); cot.attach(punho);
+    const m0 = manga.matrix.clone(), v = new THREE.Vector3();
+    comOssos(manga, [ombro, cot], (x, y, z, w) => {
+      const t = v.set(x, y, z).applyMatrix4(m0).dot(eixo);
+      w[1] = faixa(t, 0.045, 0.2); w[0] = 1 - w[1];
+    });
+    bracos[l] = { clav, ombro, delt, cot, pulso, lento: 0 };
+  }
+  N.Corpo.updateMatrixWorld(true);
+  comOssos(N.Paleto, [base, bracos.e.clav, bracos.d.clav, bracos.e.delt, bracos.d.delt], (x, y, z, w) => {
+    const e = x >= 0, ax = Math.abs(x);
+    // a clavícula leva o ombro inteiro e puxa o tecido do peito e do flanco, cada vez menos
+    const cl = faixa(ax, 0.13, 0.3) * faixa(y, 0.36, 0.6);
+    // em volta da junta, do lado de fora e embaixo (a axila), o tecido vai com o braço
+    const dx = ax - 0.335, dy = y - 0.615, d = Math.hypot(dx, dy, z);
+    const de = (1 - faixa(d, 0.09, 0.26)) * faixa(dx - dy * 0.55, -0.06, 0.1) * 0.75;
+    w[e ? 3 : 4] = de; w[e ? 1 : 2] = cl * (1 - de); w[0] = Math.max(0, 1 - de - cl * (1 - de));
+  });
 }
 
 /* ------------------------------------------------------------ brilhos e lágrima */
@@ -1178,6 +1255,13 @@ if (G) {
   G.onTheme(() => {});
 }
 
+// a placa de vídeo reiniciou (driver, suspensão) e o desenho não voltou: começa de novo.
+// O app sabe se ele estava chamando e manda a chegada outra vez
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  setTimeout(() => { if (renderer.getContext().isContextLost()) location.reload(); }, 2500);
+});
+
 /* ------------------------------------------------------------ carregar */
 function montar(raiz) {
   scene.add(raiz);
@@ -1219,17 +1303,7 @@ function montar(raiz) {
   }
   // centro de cada mão (os óculos saem dela)
   for (const n of ['Mao_E', 'Mao_D']) N[n].userData.centro = N[n].geometry.boundingBox.getCenter(new THREE.Vector3());
-  // pulso: pivô na boca da manga, onde a mão sai do punho
-  for (const [l, lado] of [['e', 'E'], ['d', 'D']]) {
-    const om = N['Ombro_' + lado], mao = N['Mao_' + lado];
-    om.userData.x0 = om.position.x; om.userData.y0 = om.position.y; om.userData.z0 = om.position.z;
-    const bb = mao.geometry.boundingBox.clone().applyMatrix4(mao.matrix);   // no espaço do ombro
-    const c = bb.getCenter(new THREE.Vector3());
-    const pu = new THREE.Group();
-    pu.position.set(c.x, bb.max.y - 0.02, c.z);
-    om.add(pu); pu.attach(mao);
-    pulsos[l] = pu;
-  }
+  montarBracos();
 
   const tf = texturaFaisca();
   for (let i = 0; i < 48; i++) {
@@ -1281,6 +1355,7 @@ function montar(raiz) {
 
   tocar('aguardando', 1, null, true);
   pronto = true;
+  G && G.pronto && G.pronto();   // só agora ele escuta: o app manda o humor e, se já for a hora, a chegada
 
   // para testes: tocar uma animação, medir a fluidez e gravar quadros em tempo fixo
   window.mascote = {

@@ -898,7 +898,7 @@ function applyStatic(){document.documentElement.lang=EN?"en":"pt-BR";
   STATIC.forEach(([q,p,pt,en])=>{const el=document.querySelector(q);if(!el)return;const v=EN?en:pt;if(p==="textContent")el.textContent=v;else el.setAttribute(p,v)});
   const sl=document.querySelector(".so-app .lbl");if(sl)sl.textContent="Chief";
   $(".setup .lead").textContent=document.documentElement.classList.contains("web")?tr("Escolha a hora do seu termo. Todo dia, a partir dela, um termo novo espera por você aqui.","Pick the time for your term. Every day from then on, a new term is waiting for you here."):CEL?tr("Todo dia, nesse horário, o Chief te chama com um termo novo. É só tocar no aviso.","Every day at this time, Chief calls you with a new term. Just tap the alert.")
-    :tr("Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele.","Every day at this time, Chief shows up in the corner of the screen with a new term. Just click him.")}
+    :tr("Todo dia, nesse horário, o Chief aparece no canto da tela com um termo novo. É só clicar nele. Se o computador estiver desligado na hora, ele aparece assim que você ligar.","Every day at this time, Chief shows up in the corner of the screen with a new term. Just click him. If your computer is off at that time, he shows up as soon as you turn it on.")}
 function setLang(l){EN=l==="en";LOC=EN?"en-US":"pt-BR";Object.keys(CAT).forEach(k=>CAT[k]=(EN?CAT_EN:CAT_PT0)[k]);applyStatic()}
 const CAT_PT0={...CAT};
 /* celular: a ponte (celular/ponte.js) faz o papel do Electron, mas a tela é a de um app de celular */
@@ -923,7 +923,7 @@ applyTheme();
 /* ordem fixa e embaralhada; o dia vira às 8h */
 let a=20261206;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const perm=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
-const termDay=(off=0)=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);const d=new Date(Date.now()-(h*60+m)*6e4);d.setDate(d.getDate()+off);return d};
+const termDay=(off=0)=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);const d=new Date();if(d.getHours()*60+d.getMinutes()<h*60+m)off--;d.setHours(12,0,0,0);d.setDate(d.getDate()+off);return d};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const mins=()=>{const [h,m]=(ls.time||"08:00").split(":").map(Number);return h*60+m};
 const keyOf=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
@@ -982,7 +982,7 @@ function buildStack(){
     const sb=c.querySelector(".sub");sb.textContent=v[1];sb.hidden=!v[1];
     c.querySelector(".def").textContent=v[3];c.querySelector(".ex").textContent=v[4];
     c.querySelector(".cp").onclick=()=>copy(t);
-    c.querySelector(".got").onclick=()=>{if(ls.got[t[0]])delete ls.got[t[0]];else{ls.got[t[0]]=1;G&&G.ok&&G.ok()}save();refresh()};
+    c.querySelector(".got").onclick=()=>{if(ls.got[t[0]])delete ls.got[t[0]];else{ls.got[t[0]]=1;if(k===0){ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay())}G&&G.ok&&G.ok()}save();refresh()};
     c.querySelector(".sv").onclick=()=>{const v=ls.saved.includes(t[0]);ls.saved=v?ls.saved.filter(x=>x!==t[0]):[t[0],...ls.saved];save();refresh();toast(v?tr("Removido dos salvos","Removed from saved"):tr("Termo salvo","Term saved"))};
     st.append(c);makeSq(c);
   }
@@ -1140,11 +1140,12 @@ function paintClock(){$("#tval").textContent=fmt(tPick);
   $("#presets").innerHTML=[420,480,720,1080,1260].map(m=>`<button data-m="${m}" aria-pressed="${m===tPick}">${fmt(m)}</button>`).join("")}
 function openSetup(){tPick=mins();paintClock();$("#tok").textContent=ls.time?tr("Salvar","Save"):tr("Começar","Start");closeSaved();$("#setup").classList.add("open")}
 const firstRun=()=>!ls.time;
+const antesDaHora=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()<mins()};
 $("#tminus").onclick=()=>{tPick=(tPick+1440-15)%1440;paintClock()};
 $("#tplus").onclick=()=>{tPick=(tPick+15)%1440;paintClock()};
 $("#presets").onclick=e=>{const b=e.target.closest("[data-m]");if(b){tPick=+b.dataset.m;paintClock()}};
 $("#tok").onclick=()=>{const was=!!ls.time;ls.time=fmt(tPick);ls.seen=keyOf(termDay());ls.seenDay=dayNum(termDay());save();$("#setup").classList.remove("open");
-  buildStack();blurIn(0);if(G)tray();toast(was?tr("Novo horário: ","New time: ")+ls.time:tr("Pronto. Amanhã às "+ls.time+" tem termo novo","Done. New term tomorrow at "+ls.time))};
+  buildStack();blurIn(0);if(G)tray();toast(was?tr("Novo horário: ","New time: ")+ls.time:antesDaHora()?tr("Pronto. Hoje às "+ls.time+" tem termo novo","Done. New term today at "+ls.time):tr("Pronto. Amanhã às "+ls.time+" tem termo novo","Done. New term tomorrow at "+ls.time))};
 $("#setup").onclick=e=>{if(e.target.id==="setup"&&!firstRun())$("#setup").classList.remove("open")};
 $("#when").onclick=openSetup;
 if(firstRun())openSetup();
@@ -1181,10 +1182,16 @@ if(G){
   const check=()=>{
     if(todayKey!==keyOf(termDay())){buildStack();tray()}
     const k=keyOf(termDay());
-    if(ls.time&&ls.seen!==k&&called!==k){called=k;G.call()}
+    // no computador, nunca antes do horário: o termo de ontem que ficou sem abrir não chama de manhã cedo
+    if(ls.time&&ls.seen!==k&&called!==k&&(CEL||!antesDaHora())){called=k;G.call()}
   };
+  // acorda em ponto no horário; o limite de 15 s cobre relógio acertado e volta da suspensão
+  let relogio=0;
+  const vigiar=()=>{clearTimeout(relogio);const d=new Date(),a=new Date(d),m=mins();a.setHours(Math.floor(m/60),m%60,0,0);
+    const falta=a-d;relogio=setTimeout(()=>{check();vigiar()},falta>0?Math.min(15000,falta+30):15000)};
   if(firstRun())G.show();
-  tray();check();setInterval(check,30000);
+  if(G.onConferir)G.onConferir(()=>{check();vigiar()});
+  tray();check();vigiar();
 }
 }
 </script>

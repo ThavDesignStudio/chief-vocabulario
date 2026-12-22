@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("glos", {
   desativar: (acao) => ipcRenderer.invoke("desativar", acao),
   onTelaAdeus: (cb) => ipcRenderer.on("telaAdeus", () => cb()),
   onReveal: (cb) => ipcRenderer.on("reveal", (_e, o) => cb(o)),
+  onConferir: (cb) => ipcRenderer.on("conferir", () => cb()),
   onCollapse: (cb) => ipcRenderer.on("collapse", () => cb()),
   // círculo flutuante
   bdown: () => ipcRenderer.send("bdown"),
@@ -23,6 +24,7 @@ contextBridge.exposeInMainWorld("glos", {
   bmenu: () => ipcRenderer.send("bmenu"),
   bignore: (on) => ipcRenderer.send("bignore", !!on),
   abrir: () => ipcRenderer.send("abrir"),
+  pronto: () => ipcRenderer.send("mascotePronto"),
   fim: () => ipcRenderer.send("mascoteFim"),
   onArrive: (cb) => ipcRenderer.on("arrive", () => cb()),
   onLeave: (cb) => ipcRenderer.on("leave", () => cb()),
